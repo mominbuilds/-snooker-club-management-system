@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Billing & Payments | Snooker Club{% endblock %}
+
+{% block content %}
+<section class="welcome">
+  <h1>Billing & Payments</h1>
+  <p>Manage customer charges, generate bills and collect payments.</p>
+</section>
+
+<h2 class="section-title">Charges Ready for Billing</h2>
+
+{% if pending %}
+<div style="display:grid; gap:14px;">
+  {% for item in pending %}
+  <div class="dashboard-card">
+    <h3>{{ item.person.name }}</h3>
+    <p><strong>Table:</strong> {{ item.day.table.name }}</p>
+    <p><strong>Visit started:</strong> {{ item.day.opened_at|date:"d M Y, h:i A" }}</p>
+    <p><strong>Unbilled entries:</strong> {{ item.person.count }}</p>
+    <p><strong>Total charges:</strong> Rs. {{ item.person.total }}</p>
+    <p style="color:#758179;">Bill generation will be enabled in the next step.</p>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="dashboard-card">
+  <h3>No pending charges</h3>
+  <p>There are currently no completed charges waiting for billing.</p>
+</div>
+{% endif %}
+
+<h2 class="section-title">Unpaid Bills</h2>
+
+{% if unpaid_bills %}
+<div style="display:grid; gap:14px;">
+  {% for bill in unpaid_bills %}
+  <div class="dashboard-card">
+    <h3>{{ bill.name }}</h3>
+    <p><strong>Table:</strong> {{ bill.table_day.table.name }}</p>
+    <p><strong>Bill date:</strong> {{ bill.created_at|date:"d M Y, h:i A" }}</p>
+    <p><strong>Bill amount:</strong> Rs. {{ bill.subtotal }}</p>
+    <p><strong>Status:</strong> {{ bill.get_status_display }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="dashboard-card">
+  <h3>No unpaid bills</h3>
+  <p>There are currently no unpaid bills.</p>
+</div>
+{% endif %}
+
+<div style="margin-top:25px;">
+  <a href="{% url 'accounts:home' %}" style="color:#17613a;">? Back to Dashboard</a>
+</div>
+{% endblock %}

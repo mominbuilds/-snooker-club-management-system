@@ -1,0 +1,210 @@
+﻿{% extends "base.html" %}
+{% block title %}Bill - {{ bill.name }}{% endblock %}
+{% block content %}
+
+<style>
+.bill-page{max-width:950px;margin:0 auto;padding:5px 8px 25px;color:#304438}
+.bill-page *{box-sizing:border-box}
+.back-link{display:inline-block;color:#26734d;text-decoration:none;font-weight:600;font-size:13px;margin-bottom:13px}
+.bill-top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#176b45;color:white;padding:17px 21px;border-radius:12px;margin-bottom:15px}
+.bill-top h1{font-size:22px;margin:0 0 5px}
+.bill-top p{font-size:13px;margin:0;color:#e0f1e6}
+.status{padding:6px 12px;border-radius:20px;background:#fff0d5;color:#855900;font-size:12px;font-weight:700}
+.status.paid{background:#e0f5e7;color:#176b3b}
+.bill-card{background:white;border:1px solid #e5ece7;border-radius:11px;padding:16px 18px;margin-bottom:13px;box-shadow:0 2px 8px rgba(20,60,40,.035)}
+.bill-card h2{font-size:16px;color:#245139;margin:0 0 12px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.info-item{background:#f5f8f5;padding:10px 12px;border-radius:8px}
+.label{font-size:11px;color:#78877d;margin-bottom:4px}
+.value{font-size:15px;font-weight:700;color:#294b37}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:#f1f6f2;color:#53685a;text-align:left;font-size:11px;padding:9px 10px}
+.data-table td{padding:9px 10px;border-bottom:1px solid #edf1ed;font-size:13px;color:#405348}
+.data-table tr:last-child td{border-bottom:0}
+.table-scroll{overflow-x:auto}
+.totals{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px 25px;background:#f6f9f6;padding:12px;margin-top:10px;border-radius:8px}
+.total-item{font-size:12px;color:#68786d}
+.total-item strong{display:block;color:#294b37;font-size:15px;margin-top:3px}
+.total-item.final strong{color:#176b45;font-size:18px}
+.payment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.payment-box{padding:12px;background:#f4f8f5;border-radius:8px}
+.payment-box.received{background:#eaf6ed}
+.payment-box.balance{background:#fff5e5}
+.payment-box strong{display:block;font-size:18px;color:#294b37;margin-top:4px}
+.payment-box.balance strong{color:#956000}
+.message-list{list-style:none;padding:0;margin:0 0 12px}
+.message-list li{padding:9px 12px;background:#eaf6ed;color:#286441;border-radius:7px;margin-bottom:6px;font-size:13px}
+.empty-note{color:#849087;font-size:12px;padding:10px!important}
+.form-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+.field label{display:block;font-size:12px;font-weight:650;color:#45594c;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px;border:1px solid #d8e2da;border-radius:7px;font-size:13px;background:white}
+.primary-btn{background:#176b45;color:white;border:0;border-radius:7px;padding:10px 17px;font-size:13px;font-weight:700;cursor:pointer;margin-top:12px}
+.primary-btn:hover{background:#105333}
+.payment-methods{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 13px}
+.method-option{border:1px solid #dce5de;border-radius:7px;padding:8px 11px;font-size:12px;background:#fafcfa}
+.method-option input{accent-color:#176b45}
+.paid-note{background:#eaf6ed;border:1px solid #d5eadb;border-radius:9px;padding:11px 15px;color:#24633b;font-size:13px}
+.paid-note strong{font-size:14px}
+@media(max-width:600px){
+ .bill-page{padding:4px 2px 20px}
+ .bill-top{padding:14px;align-items:flex-start}
+ .bill-top h1{font-size:19px}
+ .info-grid,.payment-grid{grid-template-columns:1fr}
+ .bill-card{padding:13px}
+ .form-grid{grid-template-columns:1fr}
+ .totals{justify-content:space-between;gap:12px}
+ .data-table{min-width:440px}
+}
+</style>
+
+<div class="bill-page">
+  <a class="back-link" href="{% url 'billing:pending_bills' %}">← Back to Pending Bills</a>
+
+  <div class="bill-top">
+    <div>
+      <h1>{{ bill.name }}</h1>
+      <p>{{ table.name }} &nbsp;·&nbsp; {{ total_minutes }} playing minutes</p>
+    </div>
+    <span class="status {% if bill.status == 'paid' %}paid{% endif %}">{{ bill.get_status_display }}</span>
+  </div>
+
+  {% if messages %}
+    <ul class="message-list">
+      {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <section class="bill-card">
+    <h2>Bill Details</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Description</th><th>Minutes</th><th>Amount</th></tr></thead>
+        <tbody>
+        {% for l in lines %}
+          <tr><td>{{ l.description }}</td><td>{{ l.minutes }}</td><td>Rs. {{ l.amount }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="totals">
+      <div class="total-item">Original Amount<strong>Rs. {{ bill.subtotal }}</strong></div>
+      <div class="total-item">Discount<strong>Rs. {{ bill.discount_amount }}</strong></div>
+      <div class="total-item final">Final Amount<strong>Rs. {{ bill.final_amount }}</strong></div>
+    </div>
+  </section>
+
+  {% if bill.status == 'unpaid' %}
+  <section class="bill-card">
+    <h2>Discount Management</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Discount</th><th>Reason</th><th>Given By</th></tr></thead>
+        <tbody>
+        {% for d in bill.discounts.all %}
+          <tr>
+            <td>{{ d.given_at|date:"d M Y, h:i A" }}</td>
+            <td>Rs. {{ d.amount }}</td>
+            <td>{{ d.reason|default:"-" }}</td>
+            <td>{{ d.given_by|default:"-" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty-note">No discount given.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{% url 'billing:discount' bill.pk %}" style="margin-top:13px">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="field">
+          <label>Discount Amount (Rs.)</label>
+          <input type="number" min="1" name="amount" placeholder="Enter amount" required>
+        </div>
+        <div class="field">
+          <label>Reason (Optional)</label>
+          <input type="text" name="reason" maxlength="200" placeholder="Reason for discount">
+        </div>
+      </div>
+      <button class="primary-btn" type="submit" onclick="return confirm('Apply this discount?');">Apply Discount</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="bill-card">
+    <h2>Payment Summary</h2>
+    <div class="payment-grid">
+      <div class="payment-box">
+        <div class="label">Final Bill</div>
+        <strong>Rs. {{ bill.final_amount }}</strong>
+      </div>
+      <div class="payment-box received">
+        <div class="label">Amount Received</div>
+        <strong>Rs. {{ bill.paid_total }}</strong>
+      </div>
+      <div class="payment-box balance">
+        <div class="label">Remaining Balance</div>
+        <strong>Rs. {{ bill.balance }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="bill-card">
+    <h2>Payment History</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Date & Time</th><th>Method</th><th>From Number</th><th>Amount</th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+          <tr>
+            <td>{{ p.received_at|date:"d M Y, h:i A" }}</td>
+            <td>{{ p.get_method_display }}</td>
+            <td>{{ p.sender_number|default:"-" }}</td>
+            <td>Rs. {{ p.amount }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty-note">No payments received yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if bill.status == 'unpaid' %}
+    <section class="bill-card">
+      <h2>Receive Payment</h2>
+      <form method="post" action="{% url 'billing:pay' bill.pk %}">
+        {% csrf_token %}
+        <div class="field" style="max-width:300px">
+          <label>Amount Received (Rs.)</label>
+          <input type="number" min="1" max="{{ bill.balance }}" name="amount" value="{{ bill.balance }}" required>
+        </div>
+        <div style="margin-top:13px;font-size:12px;font-weight:700;color:#45594c">Payment Method</div>
+        <div class="payment-methods">
+          <label class="method-option"><input type="radio" name="method" value="cash" checked> Cash</label>
+          {% for value, label in online_methods %}
+            <label class="method-option"><input type="radio" name="method" value="{{ value }}"> {{ label }}</label>
+          {% endfor %}
+        </div>
+        <div class="field" id="sender-box" style="display:none;max-width:300px">
+          <label>Number the Money Came From</label>
+          <input type="text" name="sender_number" maxlength="30" inputmode="tel" placeholder="Enter sender number">
+        </div>
+        <button class="primary-btn" type="submit" onclick="return confirm('Confirm receiving this payment?');">Receive Payment</button>
+      </form>
+    </section>
+    <script>
+      function syncSender() {
+        var selected = document.querySelector('input[name=method]:checked');
+        document.getElementById('sender-box').style.display =
+          (selected && selected.value !== 'cash') ? 'block' : 'none';
+      }
+      document.querySelectorAll('input[name=method]').forEach(function(r) {
+        r.addEventListener('change', syncSender);
+      });
+      syncSender();
+    </script>
+  {% else %}
+    <div class="paid-note"><strong>✓ Payment Completed</strong> &nbsp; This bill is fully paid and included in Sales History.</div>
+  {% endif %}
+</div>
+{% endblock %}

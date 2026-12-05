@@ -1,0 +1,259 @@
+﻿{% extends "base.html" %}
+{% block title %}Sales History{% endblock %}
+
+{% block content %}
+<style>
+.sales-header {
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:15px;margin-bottom:24px;
+}
+.sales-header h1{margin:0;color:#173e2b;font-size:29px;}
+.sales-header p{margin:7px 0 0;color:#43594a;font-size:14px;font-weight:600;}
+.back-btn{
+    display:inline-block;padding:10px 16px;border:1px solid #dce8df;
+    border-radius:8px;color:#286342;font-size:13px;font-weight:700;background:white;
+}
+.back-btn:hover{background:#f1f7f2;}
+.sales-summary{
+    display:grid;grid-template-columns:1fr 1fr;gap:25px;
+    padding:21px 24px;background:linear-gradient(120deg,#145c38,#26784d);
+    border-radius:13px;color:white;margin-bottom:22px;
+    box-shadow:0 5px 16px rgba(20,80,48,.12);
+}
+.summary-label{font-size:12px;color:#ffffff;font-weight:850;}
+.summary-amount{margin-top:6px;font-size:27px;font-weight:800;}
+.summary-caption{font-size:12px;color:#f0f7f1;font-weight:600;margin-top:5px;}
+.summary-divider{border-left:1px solid rgba(255,255,255,.2);padding-left:25px;}
+.filter-card{
+    background:white;border:1px solid #e1eae3;border-radius:12px;
+    padding:21px 22px;margin-bottom:22px;
+    box-shadow:0 3px 13px rgba(20,60,40,.03);
+}
+.filter-title{color:#173e2b;font-size:17px;font-weight:900;margin-bottom:6px;}
+.filter-description{color:#52665a;font-size:13px;font-weight:600;margin-bottom:18px;}
+.filter-form{
+    display:grid;grid-template-columns:1fr 1fr auto auto;
+    align-items:end;gap:13px;
+}
+.filter-field label{
+    display:block;color:#294c36;font-size:13px;font-weight:850;margin-bottom:8px;
+}
+.filter-field input{
+    width:100%;box-sizing:border-box;padding:12px;
+    border:1px solid #dce6de;border-radius:8px;outline:none;
+    background:#fbfdfb;color:#294c36;font-size:13px;
+}
+.filter-field input:focus{
+    border-color:#5b9b70;box-shadow:0 0 0 3px rgba(91,155,112,.1);
+}
+.show-btn{
+    padding:12px 23px;border:0;border-radius:8px;background:#17643c;
+    color:white;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.show-btn:hover{background:#104b2c;}
+.clear-btn{
+    padding:11px 16px;border:1px solid #dce5de;border-radius:8px;
+    color:#52675a;font-size:13px;font-weight:700;text-align:center;white-space:nowrap;
+}
+.clear-btn:hover{background:#f3f7f4;}
+.quick-periods{
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:17px;
+    padding-top:15px;border-top:1px solid #edf1ed;
+}
+.quick-label{color:#829087;font-size:11px;font-weight:700;margin-right:3px;}
+.quick-periods button{
+    border:1px solid #dce9df;background:#f5f9f5;color:#39734d;
+    padding:7px 11px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.quick-periods button:hover{background:#e5f1e8;}
+.history-card{
+    background:white;border:1px solid #e1eae3;border-radius:13px;
+    overflow:hidden;box-shadow:0 4px 16px rgba(20,60,40,.035);
+}
+.history-card-head{
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:10px;padding:20px 22px;border-bottom:1px solid #edf1ed;
+}
+.history-card-head h2{margin:0;color:#173e2b;font-size:20px;font-weight:900;}
+.record-count{
+    padding:6px 10px;border-radius:20px;background:#edf5ef;
+    color:#39734d;font-size:11px;font-weight:700;
+}
+.table-scroll{overflow-x:auto;width:100%;}
+.sales-table{width:100%;min-width:1250px;border-collapse:collapse;}
+.sales-table th{
+    padding:16px 13px;background:#e5efe7;color:#173e2b;
+    text-align:left;font-size:11px;font-weight:900;letter-spacing:.45px;white-space:nowrap;
+    border-bottom:2px solid #cbdccf;
+}
+.sales-table td{
+    padding:16px 13px;border-top:1px solid #e5ece6;
+    color:#263d2e;font-size:13px;font-weight:650;vertical-align:middle;
+}
+.sales-table tbody tr:nth-child(even){background:#f6faf6;}\n.sales-table tbody tr:hover{background:#eaf4ec;}
+.customer-name{color:#173e2b!important;font-weight:900;font-size:14px!important;}
+.money{font-weight:800;color:#294c36;white-space:nowrap;}
+.final-money{color:#145b34!important;font-weight:900;font-size:14px!important;white-space:nowrap;background:#edf6ef;}
+.discount-money{color:#93600f!important;font-weight:900;white-space:nowrap;}
+.paid-method{
+    display:inline-block;padding:6px 9px;border-radius:20px;
+    background:#e4f1e7;color:#175b35;font-size:12px;font-weight:850;
+}
+.bill-link{
+    display:inline-block;padding:7px 11px;border-radius:7px;
+    background:#e1f0e5;color:#145b34;font-size:12px;font-weight:900;white-space:nowrap;
+}
+.bill-link:hover{background:#d9ecdf;}
+.empty-history{padding:42px 20px!important;text-align:center;color:#829087!important;}
+.sales-messages{margin-bottom:18px;}
+.sales-message{
+    padding:12px 15px;border-radius:8px;margin-bottom:8px;font-size:13px;
+    background:#eaf4ed;border:1px solid #d6e8db;color:#24583a;
+}
+@media(max-width:850px){
+    .filter-form{grid-template-columns:1fr 1fr;}
+    .show-btn,.clear-btn{width:100%;box-sizing:border-box;}
+}
+@media(max-width:600px){
+    .sales-header h1{font-size:25px;}
+    .filter-card{padding:17px;}
+    .filter-form{grid-template-columns:1fr;}
+    .sales-summary{gap:16px;padding:18px;}
+    .summary-amount{font-size:22px;}
+    .summary-divider{padding-left:15px;}
+    .history-card-head{padding:17px;}
+}
+</style>
+
+<div class="sales-header">
+    <div>
+        <h1>Sales History</h1>
+        <p>Review completed sales, customer payments and discounts across any period.</p>
+    </div>
+    <a href="{% url 'play:board' %}" class="back-btn">← Back to Tables</a>
+</div>
+
+{% if messages %}
+<div class="sales-messages">
+    {% for m in messages %}
+    <div class="sales-message">{{ m }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="sales-summary">
+    <div>
+        <div class="summary-label">TOTAL SALES FOR SELECTED PERIOD</div>
+        <div class="summary-amount">Rs. {{ total }}</div>
+        <div class="summary-caption">
+            {% if from_date or to_date %}
+                {% if from_date %}{{ from_date }}{% else %}Beginning{% endif %}
+                &nbsp; to &nbsp;
+                {% if to_date %}{{ to_date }}{% else %}Today / Latest{% endif %}
+            {% else %}
+                All recorded sales
+            {% endif %}
+        </div>
+    </div>
+    <div class="summary-divider">
+        <div class="summary-label">TOTAL DISCOUNTS</div>
+        <div class="summary-amount">Rs. {{ total_discount }}</div>
+        <div class="summary-caption">Discounts applied to completed bills</div>
+    </div>
+</div>
+
+<div class="filter-card">
+    <div class="filter-title">Filter Sales Records</div>
+    <div class="filter-description">Choose a starting date and ending date to review daily, monthly, yearly or custom-period sales.</div>
+
+    <form method="get" class="filter-form" id="sales-filter">
+        <div class="filter-field">
+            <label for="from-date">From Date</label>
+            <input type="date" id="from-date" name="from_date" value="{{ from_date }}">
+        </div>
+        <div class="filter-field">
+            <label for="to-date">To Date</label>
+            <input type="date" id="to-date" name="to_date" value="{{ to_date }}">
+        </div>
+        <button type="submit" class="show-btn">Show Records</button>
+        <a href="{% url 'billing:history' %}" class="clear-btn">Clear Filter</a>
+    </form>
+
+    <div class="quick-periods">
+        <span class="quick-label">QUICK SELECT:</span>
+        <button type="button" onclick="setSalesPeriod('today')">Today</button>
+        <button type="button" onclick="setSalesPeriod('month')">This Month</button>
+        <button type="button" onclick="setSalesPeriod('year')">This Year</button>
+    </div>
+</div>
+
+<div class="history-card">
+    <div class="history-card-head">
+        <h2>Paid Bills Register</h2>
+        <span class="record-count">Completed sales records</span>
+    </div>
+    <div class="table-scroll">
+        <table class="sales-table">
+            <thead>
+                <tr>
+                    <th>PAID AT</th>
+                    <th>CUSTOMER</th>
+                    <th>TABLE / ROOM</th>
+                    <th>FRAMES</th>
+                    <th>CENTURY</th>
+                    <th>MINUTES</th>
+                    <th>ORIGINAL</th>
+                    <th>DISCOUNT</th>
+                    <th>FINAL AMOUNT</th>
+                    <th>PAID BY</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.bill.paid_at|date:"d M Y, H:i" }}</td>
+                    <td class="customer-name">{{ r.bill.name }}</td>
+                    <td>{{ r.bill.table_day.table.name }}</td>
+                    <td>{{ r.frames }}</td>
+                    <td>{{ r.century }}</td>
+                    <td>{{ r.minutes }}</td>
+                    <td class="money">Rs. {{ r.bill.subtotal }}</td>
+                    <td class="discount-money">Rs. {{ r.bill.discount_amount }}</td>
+                    <td class="final-money">Rs. {{ r.bill.final_amount }}</td>
+                    <td><span class="paid-method">{{ r.methods|default:"-" }}</span></td>
+                    <td><a href="{% url 'billing:bill' r.bill.pk %}" class="bill-link">Open Bill →</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="empty-history">No paid bills found for this period.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function setSalesPeriod(period) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    let from, to = `${year}-${month}-${day}`;
+
+    if (period === 'today') {
+        from = to;
+    } else if (period === 'month') {
+        from = `${year}-${month}-01`;
+    } else {
+        from = `${year}-01-01`;
+    }
+
+    document.getElementById('from-date').value = from;
+    document.getElementById('to-date').value = to;
+    document.getElementById('sales-filter').requestSubmit();
+}
+</script>
+{% endblock %}

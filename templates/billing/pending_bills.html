@@ -1,0 +1,214 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Pending Bills | Snooker Club{% endblock %}
+
+{% block content %}
+<style>
+.pending-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 8px 35px;
+    color: #24352c;
+}
+.pending-heading {
+    background: linear-gradient(120deg, #176b45, #27865a);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+.pending-heading h1 { margin: 0 0 7px; font-size: 27px; }
+.pending-heading p { margin: 0; color: #e2f4e9; font-size: 14px; }
+
+.pending-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+.summary-card {
+    background: white;
+    border: 1px solid #e3ebe5;
+    border-radius: 12px;
+    padding: 17px 20px;
+    box-shadow: 0 3px 12px rgba(30,60,42,.04);
+}
+.summary-card span {
+    display: block;
+    color: #78877e;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+.summary-card strong {
+    color: #176b45;
+    font-size: 25px;
+}
+.table-section {
+    background: white;
+    border: 1px solid #e3ebe5;
+    border-radius: 13px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(30,60,42,.04);
+}
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 20px;
+    background: #f5faf6;
+    border-bottom: 1px solid #e7eee9;
+}
+.table-header h2 {
+    margin: 0;
+    color: #294b37;
+    font-size: 17px;
+}
+.table-totals {
+    text-align: right;
+    color: #728178;
+    font-size: 12px;
+}
+.table-totals strong {
+    display: block;
+    color: #176b45;
+    font-size: 15px;
+    margin-top: 3px;
+}
+.pending-list { padding: 5px 20px; }
+.pending-bill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 0;
+    border-bottom: 1px solid #edf1ee;
+}
+.pending-bill:last-child { border-bottom: none; }
+.bill-info { min-width: 0; }
+.bill-info h3 {
+    margin: 0 0 6px;
+    color: #294b37;
+    font-size: 15px;
+}
+.bill-info p {
+    margin: 4px 0;
+    color: #78877e;
+    font-size: 12px;
+}
+.bill-amounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 16px;
+    margin-top: 9px;
+    font-size: 12px;
+    color: #65736a;
+}
+.bill-amounts strong { color: #294b37; }
+.bill-balance { color: #c04b3e !important; }
+.payment-button {
+    display: inline-block;
+    background: #218052;
+    color: white;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.payment-button:hover { background: #176b45; }
+.no-pending {
+    padding: 17px 20px;
+    color: #278052;
+    font-size: 13px;
+    background: #fbfdfb;
+}
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    background: white;
+    border: 1px dashed #d6e4da;
+    border-radius: 12px;
+    color: #728178;
+}
+@media(max-width:650px) {
+    .pending-page { padding: 8px 2px 25px; }
+    .pending-heading { padding: 22px 19px; }
+    .pending-summary { gap: 9px; }
+    .summary-card { padding: 14px; }
+    .summary-card strong { font-size: 20px; }
+    .table-header { align-items: flex-start; }
+    .pending-bill { align-items: stretch; flex-direction: column; gap: 12px; }
+    .payment-button { text-align: center; }
+}
+@media(max-width:380px) {
+    .table-header { flex-direction: column; }
+    .table-totals { text-align: left; }
+}
+</style>
+
+<div class="pending-page">
+    <div class="pending-heading">
+        <h1>Pending Bills</h1>
+        <p>View outstanding customer payments separately for every table.</p>
+    </div>
+
+    <div class="pending-summary">
+        <div class="summary-card">
+            <span>TOTAL PENDING BILLS</span>
+            <strong>{{ total_pending }}</strong>
+        </div>
+        <div class="summary-card">
+            <span>TOTAL OUTSTANDING BALANCE</span>
+            <strong>Rs. {{ total_balance }}</strong>
+        </div>
+    </div>
+
+    {% for row in rows %}
+        <section class="table-section">
+            <div class="table-header">
+                <h2>{{ row.table.name }}</h2>
+                <div class="table-totals">
+                    {{ row.bill_count }} pending bill{{ row.bill_count|pluralize }}
+                    <strong>Rs. {{ row.total_balance }}</strong>
+                </div>
+            </div>
+
+            {% if row.bills %}
+                <div class="pending-list">
+                    {% for item in row.bills %}
+                        <article class="pending-bill">
+                            <div class="bill-info">
+                                <h3>{{ item.bill.name }}</h3>
+                                <p>
+                                    Bill #{{ item.bill.pk }}
+                                    &nbsp;|&nbsp;
+                                    {{ item.bill.created_at|date:"d M Y, h:i A" }}
+                                </p>
+                                <div class="bill-amounts">
+                                    <span>Total: <strong>Rs. {{ item.bill.final_amount }}</strong></span>
+                                    <span>Received: <strong>Rs. {{ item.paid_total }}</strong></span>
+                                    <span class="bill-balance">
+                                        Remaining: <strong>Rs. {{ item.balance }}</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <a class="payment-button" href="{% url 'billing:bill' item.bill.pk %}">
+                                Open Bill &amp; Receive Payment &rarr;
+                            </a>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-pending">
+                    ✓ No Pending Bills — all payments are clear.
+                </div>
+            {% endif %}
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

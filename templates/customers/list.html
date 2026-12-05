@@ -1,0 +1,282 @@
+﻿{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<style>
+.customer-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+.customer-head h1 {
+    margin:0;
+    color:#173e2b;
+    font-size:29px;
+}
+.customer-subtitle {
+    color:#829087;
+    font-size:13px;
+    margin:7px 0 0;
+}
+.add-customer-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:#17643c;
+    color:white;
+    padding:12px 19px;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:700;
+    text-decoration:none;
+    box-shadow:0 3px 9px rgba(23,100,60,.15);
+    transition:.2s;
+}
+.add-customer-btn:hover {
+    background:#104b2c;
+    transform:translateY(-1px);
+}
+.customer-stats {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,220px));
+    gap:14px;
+    margin-bottom:22px;
+}
+.customer-stat {
+    background:white;
+    border:1px solid #e0e9e2;
+    border-radius:12px;
+    padding:18px 20px;
+    box-shadow:0 3px 12px rgba(20,60,40,.04);
+}
+.stat-label {
+    color:#829087;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+}
+.stat-value {
+    color:#205536;
+    font-size:27px;
+    font-weight:800;
+    margin-top:7px;
+}
+.customer-panel {
+    background:white;
+    border:1px solid #e0e9e2;
+    border-radius:13px;
+    overflow:hidden;
+    box-shadow:0 4px 15px rgba(20,60,40,.045);
+}
+.panel-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    padding:19px 22px;
+    border-bottom:1px solid #edf1ed;
+}
+.panel-heading h2 {
+    margin:0;
+    color:#204b35;
+    font-size:17px;
+}
+.search-form {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+.search-form input {
+    width:240px;
+    max-width:100%;
+    padding:10px 13px;
+    border:1px solid #dce5de;
+    border-radius:8px;
+    outline:none;
+    font-size:13px;
+}
+.search-form input:focus {
+    border-color:#5b9b70;
+    box-shadow:0 0 0 3px rgba(91,155,112,.1);
+}
+.search-btn {
+    border:0;
+    border-radius:8px;
+    padding:10px 16px;
+    background:#e8f4eb;
+    color:#21633e;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+.search-btn:hover {background:#d8ebdd;}
+.clear-btn {
+    color:#718078;
+    font-size:12px;
+    font-weight:700;
+    padding:9px;
+}
+.table-wrap {overflow-x:auto;}
+.customer-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:520px;
+}
+.customer-table th {
+    background:#f6f9f6;
+    color:#829087;
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    padding:14px 20px;
+    text-align:left;
+    white-space:nowrap;
+}
+.customer-table td {
+    padding:16px 20px;
+    border-top:1px solid #edf1ed;
+    color:#405b49;
+    font-size:13px;
+}
+.customer-table tbody tr:hover {background:#f9fbf9;}
+.customer-id {
+    color:#89968d;
+    font-size:12px;
+    font-weight:700;
+}
+.customer-name {
+    color:#244b34;
+    font-weight:700;
+}
+.phone-value {color:#64766a;}
+.edit-btn {
+    display:inline-block;
+    background:#e8f4eb;
+    color:#21633e;
+    padding:7px 13px;
+    border-radius:7px;
+    font-size:12px;
+    font-weight:700;
+}
+.edit-btn:hover {background:#d8ebdd;}
+.empty-state {
+    padding:45px 20px;
+    text-align:center;
+    color:#829087;
+}
+.empty-state h3 {
+    color:#315b40;
+    margin:0 0 8px;
+    font-size:17px;
+}
+.empty-state p {font-size:13px;margin:0 0 17px;}
+.message-list {
+    list-style:none;
+    padding:0;
+    margin:0 0 18px;
+}
+.message-list li {
+    padding:12px 16px;
+    border-radius:8px;
+    background:#e8f5ec;
+    color:#205e37;
+    margin-bottom:8px;
+    font-size:13px;
+}
+@media(max-width:600px) {
+    .customer-head h1 {font-size:25px;}
+    .panel-heading {align-items:flex-start;}
+    .search-form {width:100%;}
+    .search-form input {flex:1;width:100px;}
+    .customer-stat {padding:15px;}
+}
+</style>
+
+<div class="customer-head">
+    <div>
+        <h1>Customer Management</h1>
+        <p class="customer-subtitle">Manage your club customers and their contact information.</p>
+    </div>
+    <a href="{% url 'customers:add' %}" class="add-customer-btn">
+        <span style="font-size:18px;">+</span> Add New Customer
+    </a>
+</div>
+
+{% if messages %}
+<ul class="message-list">
+    {% for m in messages %}
+    <li>{{ m }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<div class="customer-stats">
+    <div class="customer-stat">
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-value">{{ customers|length }}</div>
+    </div>
+</div>
+
+<section class="customer-panel">
+    <div class="panel-heading">
+        <h2>Customer Directory</h2>
+
+        <form method="get" class="search-form">
+            <input
+                type="text"
+                name="q"
+                value="{{ q }}"
+                placeholder="Search name or phone..."
+            >
+            <button type="submit" class="search-btn">Search</button>
+            {% if q %}
+                <a href="{% url 'customers:list' %}" class="clear-btn">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="customer-table">
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Customer Name</th>
+                    <th>Phone Number</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><span class="customer-id">#{{ c.pk }}</span></td>
+                    <td><span class="customer-name">{{ c.name }}</span></td>
+                    <td><span class="phone-value">{{ c.phone|default:"Not provided" }}</span></td>
+                    <td>
+                        <a href="{% url 'customers:edit' c.pk %}" class="edit-btn">Edit Customer</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <h3>No Customers Found</h3>
+                            <p>{% if q %}Try another search term.{% else %}Start building your customer directory by adding your first customer.{% endif %}</p>
+                            {% if not q %}
+                            <a href="{% url 'customers:add' %}" class="add-customer-btn">+ Add First Customer</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs>
+  <linearGradient id="felt" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#19a94f"/>
+    <stop offset=".5" stop-color="#20c45e"/>
+    <stop offset="1" stop-color="#08753a"/>
+  </linearGradient>
+  <linearGradient id="wood" x2="0" y2="1">
+    <stop stop-color="#f0b96e"/>
+    <stop offset=".35" stop-color="#a65d2b"/>
+    <stop offset=".7" stop-color="#633016"/>
+    <stop offset="1" stop-color="#d78b43"/>
+  </linearGradient>
+  <radialGradient id="red">
+    <stop stop-color="#ffb0a0"/>
+    <stop offset=".5" stop-color="#ed1717"/>
+    <stop offset="1" stop-color="#760000"/>
+  </radialGradient>
+  <radialGradient id="yellow">
+    <stop stop-color="#fff4a1"/>
+    <stop offset=".5" stop-color="#ffcf00"/>
+    <stop offset="1" stop-color="#a66b00"/>
+  </radialGradient>
+  <radialGradient id="blue">
+    <stop stop-color="#e0f7ff"/>
+    <stop offset=".5" stop-color="#1476e8"/>
+    <stop offset="1" stop-color="#062b80"/>
+  </radialGradient>
+  <radialGradient id="black">
+    <stop stop-color="#c4c9c4"/>
+    <stop offset=".5" stop-color="#202020"/>
+    <stop offset="1" stop-color="#000"/>
+  </radialGradient>
+  <radialGradient id="white">
+    <stop stop-color="#ffffff"/>
+    <stop offset=".7" stop-color="#e9e9df"/>
+    <stop offset="1" stop-color="#92958d"/>
+  </radialGradient>
+  <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <filter id="glow">
+    <feGaussianBlur stdDeviation="25"/>
+  </filter>
+</defs>
+
+<rect width="1600" height="900" fill="#07140e"/>
+<g opacity=".78">
+  <circle cx="180" cy="120" r="100" fill="#8a6b28" filter="url(#glow)"/>
+  <circle cx="900" cy="110" r="130" fill="#a77b35" filter="url(#glow)"/>
+  <circle cx="1390" cy="150" r="110" fill="#a77b35" filter="url(#glow)"/>
+</g>
+
+<path d="M-80 340 L1680 340 L1780 950 L-180 950Z" fill="#180d08"/>
+<path d="M-65 355 L1665 355 L1740 900 L-140 900Z" fill="url(#wood)" stroke="#e3a35c" stroke-width="15"/>
+<path d="M-15 390 L1615 390 L1680 835 L-80 835Z" fill="#062d19" stroke="#4c2916" stroke-width="17"/>
+<path d="M0 405 L1600 405 L1650 815 L-50 815Z" fill="url(#felt)"/>
+
+<path d="M0 405 L1600 405" stroke="#72d98c" stroke-opacity=".25" stroke-width="4"/>
+<path d="M0 405 L-50 815 M1600 405 L1650 815" stroke="#a2e6a2" stroke-opacity=".18" stroke-width="4"/>
+<g fill="#10100d">
+  <circle cx="25" cy="416" r="24"/><circle cx="1575" cy="416" r="24"/>
+  <circle cx="0" cy="610" r="22"/><circle cx="1600" cy="610" r="22"/>
+  <circle cx="25" cy="805" r="24"/><circle cx="1575" cy="805" r="24"/>
+</g>
+
+<g opacity=".18" stroke="#c7ffce" fill="none">
+  <path d="M90 430 L1500 430 M70 470 L1530 470 M45 520 L1550 520 M30 680 L1570 680 M15 760 L1585 760"/>
+</g>
+
+<!-- Ball shadows -->
+<g fill="#001b0c" opacity=".32" filter="url(#shadow)">
+  <ellipse cx="300" cy="620" rx="39" ry="17"/>
+  <ellipse cx="570" cy="740" rx="39" ry="17"/>
+  <ellipse cx="870" cy="570" rx="39" ry="17"/>
+  <ellipse cx="1120" cy="690" rx="39" ry="17"/>
+  <ellipse cx="1370" cy="530" rx="39" ry="17"/>
+  <ellipse cx="1480" cy="700" rx="39" ry="17"/>
+  <ellipse cx="1030" cy="490" rx="39" ry="17"/>
+</g>
+
+<!-- Scattered balls -->
+<g stroke="#ffffff" stroke-opacity=".13" stroke-width="2">
+  <circle cx="300" cy="600" r="27" fill="url(#red)"/>
+  <circle cx="570" cy="720" r="27" fill="url(#yellow)"/>
+  <circle cx="870" cy="550" r="27" fill="url(#blue)"/>
+  <circle cx="1120" cy="670" r="27" fill="url(#red)"/>
+  <circle cx="1370" cy="510" r="27" fill="url(#black)"/>
+  <circle cx="1480" cy="680" r="27" fill="url(#yellow)"/>
+  <circle cx="1030" cy="470" r="27" fill="url(#white)"/>
+  <circle cx="760" cy="680" r="25" fill="url(#red)"/>
+  <circle cx="1260" cy="610" r="25" fill="url(#blue)"/>
+</g>
+<g fill="#fff" opacity=".82">
+  <circle cx="290" cy="590" r="9"/><circle cx="560" cy="710" r="9"/>
+  <circle cx="860" cy="540" r="9"/><circle cx="1110" cy="660" r="9"/>
+  <circle cx="1360" cy="500" r="9"/><circle cx="1470" cy="670" r="9"/>
+  <circle cx="1020" cy="460" r="9"/><circle cx="750" cy="670" r="9"/>
+  <circle cx="1250" cy="600" r="9"/>
+</g>
+
+<rect width="1600" height="900" fill="#00130b" opacity=".07"/>
+<rect width="1600" height="900" fill="url(#felt)" opacity=".04"/>
+</svg>

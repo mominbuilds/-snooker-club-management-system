@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Snooker Club{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div class="welcome-copy">
+        <span class="welcome-eyebrow">CLUB MANAGEMENT SYSTEM</span>
+        <h1>Admin Dashboard</h1>
+        <p>Everything you need to manage your snooker club, all in one place.</p>
+    </div>
+    <div class="welcome-tagline">PLAY <span>&bull;</span> ENJOY <span>&bull;</span> REPEAT</div>
+</section>
+
+<div class="dashboard-section-heading">
+    <div>
+        <span class="section-kicker">CLUB OPERATIONS</span>
+        <h2 class="section-title">Main Menu</h2>
+    </div>
+    <span class="section-count">06 MODULES</span>
+</div>
+
+<div class="dashboard-grid">
+
+    <a class="dashboard-card" href="{% url 'play:board' %}">
+        <div class="card-icon">01</div>
+        <div class="card-content">
+            <h3>Tables &amp; Play</h3>
+            <p>Manage tables, start sessions, handle frames and record game results.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'billing:pending_bills' %}">
+        <div class="card-icon">02</div>
+        <div class="card-content">
+            <h3>Pending Bills</h3>
+            <p>View pending customer bills and manage outstanding charges.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'customers:list' %}">
+        <div class="card-icon">03</div>
+        <div class="card-content">
+            <h3>Customers</h3>
+            <p>Add customers, search records and manage customer information.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'play:quit_history' %}">
+        <div class="card-icon">04</div>
+        <div class="card-content">
+            <h3>Quit Games History</h3>
+            <p>Review previous quit games and their recorded details.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'billing:history' %}">
+        <div class="card-icon">05</div>
+        <div class="card-content">
+            <h3>Sales History</h3>
+            <p>View customer bills, payments and previous sales transactions.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'billing:discounts' %}">
+        <div class="card-icon">06</div>
+        <div class="card-content">
+            <h3>Discount History</h3>
+            <p>Review discounts given to customers and their recorded amounts.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+</div>
+
+<h2 class="section-title administration-title">Administration</h2>
+
+<div class="dashboard-grid administration-grid">
+
+    <a class="dashboard-card" href="{% url 'tables:prices' %}">
+        <div class="card-icon">07</div>
+        <div class="card-content">
+            <h3>Price Management</h3>
+            <p>Manage table and private room prices and review price history.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'reports:sales_reports' %}">
+        <div class="card-icon">08</div>
+        <div class="card-content">
+            <h3>Sales &amp; Reports</h3>
+            <p>Analyze club performance, financial summaries and table reports.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'accounts:change_password' %}">
+        <div class="card-icon">09</div>
+        <div class="card-content">
+            <h3>Change Password</h3>
+            <p>Securely update passwords for Admin and Staff accounts.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+</div>
+
+{% endblock %}

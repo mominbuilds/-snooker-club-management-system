@@ -1,0 +1,123 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Table Visits | Snooker Club{% endblock %}
+
+{% block content %}
+<style>
+.visits-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 12px 8px 35px;
+    color: #24352c;
+}
+.visits-heading {
+    background: linear-gradient(120deg, #176b45, #27865a);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 15px;
+    margin-bottom: 24px;
+}
+.visits-heading h1 { margin: 0 0 7px; font-size: 27px; }
+.visits-heading p { margin: 0; color: #e2f4e9; font-size: 14px; }
+.visit-card {
+    background: white;
+    border: 1px solid #e3ebe5;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 3px 12px rgba(30,60,42,.04);
+}
+.visit-info h3 { margin: 0 0 9px; color: #294b37; font-size: 17px; }
+.visit-info p { margin: 5px 0; color: #78877e; font-size: 13px; }
+.visit-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #e4f5e9;
+    color: #217447;
+    font-size: 11px;
+    font-weight: 700;
+}
+.visit-status.closed { background: #edf0ee; color: #65736a; }
+.visit-button {
+    display: inline-block;
+    background: #218052;
+    color: white;
+    text-decoration: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.visit-button:hover { background: #176b45; }
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    background: white;
+    border: 1px dashed #d6e4da;
+    border-radius: 12px;
+    color: #728178;
+}
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #26734d;
+    text-decoration: none;
+    font-weight: 600;
+}
+@media(max-width:600px) {
+    .visits-page { padding: 8px 2px 25px; }
+    .visits-heading { padding: 22px 19px; }
+    .visit-card { align-items: flex-start; flex-direction: column; }
+    .visit-button { width: 100%; text-align: center; }
+}
+</style>
+
+<div class="visits-page">
+    <a class="back-link" href="{% url 'play:board' %}">&larr; Back to Tables</a>
+
+    <div class="visits-heading">
+        <h1>{{ table.name }} — Visits</h1>
+        <p>Choose a visit to manage its player bills and payments.</p>
+    </div>
+
+    {% for visit in visits %}
+        <article class="visit-card">
+            <div class="visit-info">
+                <h3>Visit #{{ visit.pk }}</h3>
+
+                {% if visit.closed_at %}
+                    <span class="visit-status closed">CLOSED</span>
+                {% else %}
+                    <span class="visit-status">OPEN</span>
+                {% endif %}
+
+                <p><strong>Opened:</strong> {{ visit.opened_at|date:"d M Y, h:i A" }}</p>
+
+                {% if visit.closed_at %}
+                    <p><strong>Closed:</strong> {{ visit.closed_at|date:"d M Y, h:i A" }}</p>
+                {% else %}
+                    <p><strong>Closed:</strong> Not closed yet</p>
+                {% endif %}
+
+                <p><strong>Frames:</strong> {{ visit.frames.count }}</p>
+                <p><strong>Bills created:</strong> {{ visit.bills.count }}</p>
+            </div>
+
+            <a class="visit-button" href="{% url 'billing:visit' visit.pk %}">
+                Open Visit Billing &rarr;
+            </a>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <strong>No visits found</strong>
+            <p>There are no recorded visits for this table yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

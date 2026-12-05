@@ -1,0 +1,290 @@
+﻿{% extends "base.html" %}
+{% block content %}
+
+<style>
+.century-page { max-width: 950px; margin: 0 auto; }
+
+.century-header {
+    background: linear-gradient(135deg, #145c3b, #218653);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 22px rgba(20,92,59,.16);
+}
+.century-header h1 { margin: 0 0 8px; font-size: 27px; }
+.century-header p { margin: 0; color: #e1f3e8; }
+
+.century-nav { margin-bottom: 20px; }
+.century-nav a {
+    color: #176b43;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.century-card {
+    background: white;
+    border: 1px solid #e4ebe6;
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.045);
+}
+
+.century-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #183d2c;
+    margin: 0 0 7px;
+}
+.century-description {
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+.player-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 17px;
+}
+
+.customer-slot {
+    position: relative;
+    min-width: 0;
+}
+.player-number {
+    display: block;
+    color: #40564a;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+.customer-name {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #d5e1d9;
+    border-radius: 9px;
+    background: white;
+    color: #20392b;
+    font-size: 14px;
+    outline: none;
+}
+.customer-name:focus {
+    border-color: #218653;
+    box-shadow: 0 0 0 3px rgba(33,134,83,.11);
+}
+.customer-name::placeholder { color: #a0aaa3; }
+
+.suggestions {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #cddbd1;
+    border-radius: 9px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 50;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.suggestions button {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid #edf1ee;
+    background: white;
+    color: #294536;
+    cursor: pointer;
+    font-size: 14px;
+}
+.suggestions button:hover {
+    background: #eff8f1;
+    color: #176b43;
+}
+
+.century-tip {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #f0f8f2;
+    border-radius: 9px;
+    color: #42634e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.century-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+.century-actions button {
+    border: 0;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.add-player {
+    background: #edf7f0;
+    color: #176b43;
+    border: 1px solid #cfe5d5 !important;
+}
+.add-player:hover { background: #dff0e4; }
+.start-century {
+    background: #197849;
+    color: white;
+    flex: 1;
+}
+.start-century:hover { background: #125e38; }
+
+.century-messages {
+    background: #fff8e8;
+    border: 1px solid #f0dfb5;
+    color: #76591b;
+    border-radius: 10px;
+    padding: 13px 18px;
+    margin-bottom: 20px;
+}
+
+@media(max-width:650px) {
+    .player-grid { grid-template-columns: 1fr; }
+    .century-header { padding: 22px; }
+    .century-card { padding: 17px; }
+    .century-actions { flex-direction: column; }
+    .century-actions button { width: 100%; }
+}
+</style>
+
+<div class="century-page">
+
+    <div class="century-nav">
+        <a href="{% url 'play:board' %}">← Back to Tables</a>
+    </div>
+
+    <div class="century-header">
+        <h1>Start Century</h1>
+        <p>{{ table.name }} · Add all participating players.</p>
+    </div>
+
+    {% if messages %}
+    <div class="century-messages">
+        {% for m in messages %}
+            <div>{{ m }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="count" value="{{ count }}">
+
+        <div class="century-card">
+            <h2 class="century-title">Century Players</h2>
+            <p class="century-description">
+                Add at least two players. Search for saved customers or enter names manually.
+                The losing player pays the full Century charge.
+            </p>
+
+            <div class="player-grid">
+                {% for s in slots %}
+                <div class="customer-slot">
+                    <label class="player-number">Player {{ s.n }}</label>
+
+                    <input type="hidden"
+                        name="p{{ s.n }}_customer"
+                        class="customer-id"
+                        value="{{ s.customer_id }}">
+
+                    <input type="text"
+                        name="p{{ s.n }}_name"
+                        class="customer-name"
+                        value="{{ s.name }}"
+                        maxlength="100"
+                        placeholder="Search or type player name..."
+                        autocomplete="off">
+
+                    <div class="suggestions">
+                        {% for c in customers %}
+                        <button type="button"
+                            data-id="{{ c.pk }}"
+                            data-name="{{ c.name|escape }}">
+                            {{ c.name }}{% if c.phone %} · {{ c.phone }}{% endif %}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="century-tip">
+                <strong>Customer selection:</strong>
+                Start typing a name to find an existing customer. Select a suggestion
+                to link the saved customer, or type a new name manually.
+                Manual names will not be added to the Customers list.
+            </div>
+
+            <div class="century-actions">
+                <button type="submit" name="add_slot" value="1" class="add-player">
+                    + Add Another Player
+                </button>
+
+                <button type="submit" class="start-century">
+                    Start Century →
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.querySelectorAll('.customer-slot').forEach(function(slot) {
+    const input = slot.querySelector('.customer-name');
+    const hidden = slot.querySelector('.customer-id');
+    const box = slot.querySelector('.suggestions');
+    const buttons = Array.from(box.querySelectorAll('button'));
+
+    const selected = buttons.find(b => b.dataset.id === hidden.value);
+    if (selected && !input.value) input.value = selected.dataset.name;
+
+    input.addEventListener('input', function() {
+        hidden.value = '';
+        const q = input.value.trim().toLowerCase();
+        let found = 0;
+
+        buttons.forEach(function(b) {
+            const match = q && b.dataset.name.toLowerCase().startsWith(q);
+            b.style.display = match ? 'block' : 'none';
+            if (match) found++;
+        });
+
+        box.style.display = found ? 'block' : 'none';
+    });
+
+    buttons.forEach(function(b) {
+        b.addEventListener('click', function() {
+            input.value = b.dataset.name;
+            hidden.value = b.dataset.id;
+            box.style.display = 'none';
+        });
+    });
+
+    input.addEventListener('focus', function() {
+        if (input.value.trim()) input.dispatchEvent(new Event('input'));
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!slot.contains(e.target)) box.style.display = 'none';
+    });
+});
+</script>
+
+{% endblock %}

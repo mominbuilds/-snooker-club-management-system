@@ -1,0 +1,398 @@
+﻿{% extends "base.html" %}
+{% block content %}
+
+<style>
+.frame-page { max-width: 1000px; margin: 0 auto; }
+
+.frame-header {
+    background: linear-gradient(135deg, #145c3b, #218653);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 22px rgba(20,92,59,.16);
+}
+.frame-header h1 { margin: 0 0 8px; font-size: 27px; }
+.frame-header p { margin: 0; color: #e1f3e8; }
+
+.frame-navigation {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.frame-navigation a {
+    color: #176b43;
+    text-decoration: none;
+    font-weight: 700;
+}
+.frame-navigation a:hover { text-decoration: underline; }
+
+.frame-card {
+    background: white;
+    border: 1px solid #e4ebe6;
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.045);
+}
+
+.frame-step-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #183d2c;
+    margin: 0 0 7px;
+}
+.frame-description {
+    color: #718078;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 16px;
+}
+.mode-option { position: relative; }
+.mode-option input {
+    position: absolute;
+    opacity: 0;
+}
+.mode-option label {
+    display: block;
+    padding: 20px;
+    border: 2px solid #e1eae4;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+.mode-option input:checked + label {
+    border-color: #218653;
+    background: #eff9f2;
+    box-shadow: 0 0 0 3px rgba(33,134,83,.09);
+}
+.mode-option label:hover { border-color: #75b78e; }
+.mode-name {
+    display: block;
+    color: #174d32;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+.mode-detail { color: #718078; font-size: 13px; }
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 20px;
+}
+.team-card {
+    border: 1px solid #e1eae4;
+    border-radius: 14px;
+    padding: 19px;
+    background: #fbfdfb;
+}
+.team-heading {
+    font-size: 17px;
+    font-weight: 800;
+    color: #176b43;
+    padding-bottom: 13px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e6eee8;
+}
+.player-slot { position: relative; margin-bottom: 17px; }
+.player-slot:last-child { margin-bottom: 0; }
+.player-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #40564a;
+    margin-bottom: 7px;
+}
+.frame-name {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #d5e1d9;
+    border-radius: 9px;
+    background: white;
+    color: #20392b;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
+.frame-name:focus {
+    border-color: #218653;
+    box-shadow: 0 0 0 3px rgba(33,134,83,.11);
+}
+.frame-name::placeholder { color: #a0aaa3; }
+
+.frame-suggestions {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #cddbd1;
+    border-radius: 9px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 50;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.frame-suggestions button {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid #edf1ee;
+    background: white;
+    color: #294536;
+    cursor: pointer;
+    font-size: 14px;
+}
+.frame-suggestions button:hover {
+    background: #eff8f1;
+    color: #176b43;
+}
+
+.frame-tip {
+    margin-top: 18px;
+    padding: 13px 15px;
+    background: #f0f8f2;
+    border-radius: 9px;
+    color: #42634e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.frame-submit {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 11px;
+    background: #197849;
+    color: white;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+.frame-submit:hover {
+    background: #125e38;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(25,120,73,.2);
+}
+
+.frame-messages {
+    background: #fff8e8;
+    border: 1px solid #f0dfb5;
+    color: #76591b;
+    border-radius: 10px;
+    padding: 13px 18px;
+    margin-bottom: 20px;
+}
+
+@media(max-width:700px) {
+    .team-grid, .mode-grid { grid-template-columns: 1fr; }
+    .frame-header { padding: 22px; }
+    .frame-card { padding: 17px; }
+}
+</style>
+
+<div class="frame-page">
+
+    <div class="frame-navigation">
+        <a href="{% url 'accounts:home' %}">← Dashboard</a>
+        <a href="{% url 'play:board' %}">← Back to Tables</a>
+    </div>
+
+    <div class="frame-header">
+        <h1>Start a New Frame</h1>
+        <p>{{ table.name }} · Select the game mode and add the players.</p>
+    </div>
+
+    {% if messages %}
+    <div class="frame-messages">
+        {% for m in messages %}
+            <div>{{ m }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="frame-card">
+            <h2 class="frame-step-title">1. Choose Game Mode</h2>
+            <p class="frame-description">Select how many players will participate in this frame.</p>
+
+            <div class="mode-grid">
+                <div class="mode-option">
+                    <input type="radio" name="mode" id="mode-single" value="single"
+                        {% if mode == 'single' %}checked{% endif %} required>
+                    <label for="mode-single">
+                        <span class="mode-name">Single</span>
+                        <span class="mode-detail">1 vs 1 · Two players</span>
+                    </label>
+                </div>
+
+                <div class="mode-option">
+                    <input type="radio" name="mode" id="mode-double" value="double"
+                        {% if mode == 'double' %}checked{% endif %} required>
+                    <label for="mode-double">
+                        <span class="mode-name">Double</span>
+                        <span class="mode-detail">2 vs 2 · Four players</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="frame-card">
+            <h2 class="frame-step-title">2. Add Players</h2>
+            <p class="frame-description">
+                Search for an existing customer or type a name manually.
+            </p>
+
+            <div class="team-grid">
+
+                <div class="team-card">
+                    <div class="team-heading">🟢 Team A</div>
+
+                    {% for s in slots %}
+                    {% if s.key == 'a1' or s.key == 'a2' %}
+                    <div class="player-slot customer-slot{% if s.double_only %} double-only{% endif %}">
+                        <label class="player-label">
+                            {% if s.key == 'a1' %}Player 1{% else %}Player 2{% endif %}
+                        </label>
+
+                        <input type="hidden" name="{{ s.key }}_customer"
+                            class="customer-id" value="{{ s.customer_id }}">
+
+                        <input type="text" name="{{ s.key }}_name"
+                            class="frame-name" value="{{ s.name }}"
+                            maxlength="100"
+                            placeholder="Search or type player name..."
+                            autocomplete="off">
+
+                        <div class="frame-suggestions">
+                            {% for c in customers %}
+                            <button type="button" data-id="{{ c.pk }}"
+                                data-name="{{ c.name|escape }}">
+                                {{ c.name }}{% if c.phone %} · {{ c.phone }}{% endif %}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="team-card">
+                    <div class="team-heading">🔵 Team B</div>
+
+                    {% for s in slots %}
+                    {% if s.key == 'b1' or s.key == 'b2' %}
+                    <div class="player-slot customer-slot{% if s.double_only %} double-only{% endif %}">
+                        <label class="player-label">
+                            {% if s.key == 'b1' %}Player 1{% else %}Player 2{% endif %}
+                        </label>
+
+                        <input type="hidden" name="{{ s.key }}_customer"
+                            class="customer-id" value="{{ s.customer_id }}">
+
+                        <input type="text" name="{{ s.key }}_name"
+                            class="frame-name" value="{{ s.name }}"
+                            maxlength="100"
+                            placeholder="Search or type player name..."
+                            autocomplete="off">
+
+                        <div class="frame-suggestions">
+                            {% for c in customers %}
+                            <button type="button" data-id="{{ c.pk }}"
+                                data-name="{{ c.name|escape }}">
+                                {{ c.name }}{% if c.phone %} · {{ c.phone }}{% endif %}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <div class="frame-tip">
+                <strong>Customer selection:</strong> Start typing a customer's name to find saved records.
+                Select a suggestion to link that customer. You can also type any name manually without
+                adding that person to the Customers list.
+            </div>
+        </div>
+
+        <button type="submit" class="frame-submit">Start Frame →</button>
+
+    </form>
+</div>
+
+<script>
+document.querySelectorAll('.customer-slot').forEach(function(slot) {
+    const input = slot.querySelector('.frame-name');
+    const hidden = slot.querySelector('.customer-id');
+    const box = slot.querySelector('.frame-suggestions');
+    const buttons = Array.from(box.querySelectorAll('button'));
+
+    const selected = buttons.find(b => b.dataset.id === hidden.value);
+    if (selected && !input.value) input.value = selected.dataset.name;
+
+    input.addEventListener('input', function() {
+        hidden.value = '';
+        const q = input.value.trim().toLowerCase();
+        let found = 0;
+
+        buttons.forEach(function(b) {
+            const match = q && b.dataset.name.toLowerCase().startsWith(q);
+            b.style.display = match ? 'block' : 'none';
+            if (match) found++;
+        });
+
+        box.style.display = found ? 'block' : 'none';
+    });
+
+    buttons.forEach(function(b) {
+        b.addEventListener('click', function() {
+            input.value = b.dataset.name;
+            hidden.value = b.dataset.id;
+            box.style.display = 'none';
+        });
+    });
+
+    input.addEventListener('focus', function() {
+        if (input.value.trim()) input.dispatchEvent(new Event('input'));
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!slot.contains(e.target)) box.style.display = 'none';
+    });
+});
+
+function syncMode() {
+    const mode = document.querySelector('input[name="mode"]:checked');
+    const showDouble = mode && mode.value === 'double';
+
+    document.querySelectorAll('.double-only').forEach(function(el) {
+        el.style.display = showDouble ? '' : 'none';
+    });
+}
+
+document.querySelectorAll('input[name="mode"]').forEach(function(r) {
+    r.addEventListener('change', syncMode);
+});
+
+syncMode();
+</script>
+
+{% endblock %}

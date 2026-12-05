@@ -1,0 +1,192 @@
+﻿{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Customer{% else %}Add Customer{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+.customer-form-head {
+    margin-bottom:25px;
+}
+.customer-form-head h1 {
+    margin:0;
+    color:#173e2b;
+    font-size:29px;
+}
+.customer-form-head p {
+    margin:7px 0 0;
+    color:#829087;
+    font-size:13px;
+}
+.back-link {
+    display:inline-block;
+    color:#39734d;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:17px;
+}
+.back-link:hover {color:#104b2c;}
+.form-card {
+    max-width:720px;
+    background:white;
+    border:1px solid #e0e9e2;
+    border-radius:14px;
+    padding:28px 30px;
+    box-shadow:0 4px 18px rgba(20,60,40,.045);
+}
+.form-card h2 {
+    margin:0 0 7px;
+    color:#244b34;
+    font-size:18px;
+}
+.form-description {
+    margin:0 0 24px;
+    color:#829087;
+    font-size:13px;
+}
+.customer-form p {
+    margin:0 0 21px;
+}
+.customer-form label {
+    display:block;
+    color:#355642;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:9px;
+}
+.customer-form input {
+    width:100%;
+    padding:13px 14px;
+    border:1px solid #dce5de;
+    border-radius:9px;
+    outline:none;
+    background:#fbfdfb;
+    color:#294c36;
+    font-size:14px;
+    transition:.2s;
+}
+.customer-form input:focus {
+    border-color:#5b9b70;
+    background:white;
+    box-shadow:0 0 0 3px rgba(91,155,112,.1);
+}
+.customer-form input::placeholder {
+    color:#a0aaa3;
+}
+.customer-form .helptext {
+    display:block;
+    margin-top:7px;
+    color:#89968d;
+    font-size:12px;
+}
+.customer-form ul.errorlist {
+    list-style:none;
+    padding:0;
+    margin:7px 0 0;
+    color:#b13e35;
+    font-size:12px;
+}
+.duplicate-warning {
+    background:#fff8e9;
+    border:1px solid #f0d59b;
+    border-left:4px solid #d49b32;
+    border-radius:9px;
+    padding:16px 18px;
+    margin-bottom:22px;
+    color:#73551e;
+    font-size:13px;
+}
+.duplicate-warning strong {
+    display:block;
+    margin-bottom:8px;
+    color:#805a17;
+}
+.duplicate-warning ul {
+    padding-left:20px;
+    margin:8px 0;
+}
+.duplicate-warning p {margin:8px 0 0;}
+.form-actions {
+    display:flex;
+    gap:11px;
+    flex-wrap:wrap;
+    align-items:center;
+    border-top:1px solid #edf1ed;
+    padding-top:22px;
+    margin-top:8px;
+}
+.save-btn {
+    display:inline-block;
+    padding:12px 23px;
+    border:0;
+    border-radius:8px;
+    background:#17643c;
+    color:white;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+.save-btn:hover {background:#104b2c;}
+.save-anyway-btn {
+    background:#b47a20;
+}
+.save-anyway-btn:hover {background:#956217;}
+.cancel-btn {
+    display:inline-block;
+    padding:11px 20px;
+    border:1px solid #dce5de;
+    border-radius:8px;
+    color:#52675a;
+    font-size:13px;
+    font-weight:700;
+}
+.cancel-btn:hover {background:#f3f7f4;}
+@media(max-width:600px) {
+    .customer-form-head h1 {font-size:25px;}
+    .form-card {padding:21px 17px;}
+    .form-actions {gap:9px;}
+}
+</style>
+
+<a href="{% url 'customers:list' %}" class="back-link">← Back to Customers</a>
+
+<div class="customer-form-head">
+    <h1>{% if is_edit %}Edit Customer{% else %}Add New Customer{% endif %}</h1>
+    <p>{% if is_edit %}Update the customer's contact information.{% else %}Enter the customer's details to add them to your club directory.{% endif %}</p>
+</div>
+
+<div class="form-card">
+    <h2>Customer Information</h2>
+    <p class="form-description">Please provide the customer's details below.</p>
+
+    {% if duplicates %}
+    <div class="duplicate-warning">
+        <strong>⚠ Possible Duplicate Customer</strong>
+        A customer with this name already exists:
+        <ul>
+            {% for d in duplicates %}
+            <li>{{ d.name }} — Phone: {{ d.phone|default:"Not provided" }}</li>
+            {% endfor %}
+        </ul>
+        <p>If this is a different person, you can use the <strong>Save Anyway</strong> button below.</p>
+    </div>
+    {% endif %}
+
+    <form method="post" class="customer-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div class="form-actions">
+            <button type="submit" class="save-btn">
+                {% if is_edit %}Save Changes{% else %}Save Customer{% endif %}
+            </button>
+
+            {% if duplicates %}
+            <button type="submit" name="confirm" value="1" class="save-btn save-anyway-btn">
+                Save Anyway
+            </button>
+            {% endif %}
+
+            <a href="{% url 'customers:list' %}" class="cancel-btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

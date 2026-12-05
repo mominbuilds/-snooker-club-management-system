@@ -1,0 +1,284 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<style>
+.billing-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 12px 8px 35px;
+    color: #24352c;
+}
+.billing-page * { box-sizing: border-box; }
+
+.billing-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #26734d;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+.billing-back:hover { text-decoration: underline; }
+
+.billing-heading {
+    background: linear-gradient(120deg, #176b45, #27865a);
+    color: white;
+    padding: 27px 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 16px rgba(24, 92, 59, .13);
+}
+.billing-heading h1 {
+    margin: 0 0 7px;
+    font-size: 27px;
+    font-weight: 750;
+}
+.billing-heading p {
+    margin: 0;
+    color: #e2f4e9;
+    font-size: 14px;
+}
+
+.billing-section {
+    background: #fff;
+    border: 1px solid #e5ece7;
+    border-radius: 15px;
+    padding: 23px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(30, 60, 42, .045);
+}
+.billing-section h2 {
+    margin: 0 0 5px;
+    font-size: 20px;
+    color: #234b36;
+}
+.section-description {
+    color: #7a8980;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.player-bill-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 17px 18px;
+    background: #f7faf8;
+    border: 1px solid #e3eee7;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+.player-bill-card:last-child { margin-bottom: 0; }
+
+.player-info strong {
+    display: block;
+    font-size: 16px;
+    color: #294b37;
+    margin-bottom: 5px;
+}
+.player-info span {
+    color: #78877e;
+    font-size: 13px;
+}
+.player-total {
+    display: block;
+    color: #176b45;
+    font-size: 19px;
+    font-weight: 750;
+    margin-top: 5px;
+}
+.make-bill-button {
+    background: #218052;
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 19px;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.make-bill-button:hover { background: #176b45; }
+
+.empty-state {
+    text-align: center;
+    background: #f7faf8;
+    border: 1px dashed #d6e4da;
+    border-radius: 11px;
+    padding: 28px 15px;
+    color: #728178;
+    font-size: 14px;
+}
+
+.billing-table-wrap { overflow-x: auto; }
+.billing-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 450px;
+}
+.billing-table th {
+    background: #f1f6f2;
+    color: #52685a;
+    text-align: left;
+    padding: 13px 15px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    font-weight: 700;
+}
+.billing-table td {
+    padding: 15px;
+    border-bottom: 1px solid #edf1ee;
+    color: #405348;
+    font-size: 14px;
+}
+.billing-table tr:last-child td { border-bottom: 0; }
+.bill-amount {
+    font-weight: 750;
+    color: #244b35;
+}
+.status-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #e4f5e9;
+    color: #217447;
+    font-size: 12px;
+    font-weight: 700;
+}
+.open-bill {
+    display: inline-block;
+    color: #18764b;
+    background: #edf7f0;
+    padding: 7px 13px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 650;
+    font-size: 13px;
+}
+.open-bill:hover { background: #dcefe2; }
+
+.billing-alert {
+    padding: 12px 15px;
+    border-radius: 9px;
+    background: #eff7f1;
+    color: #286441;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .billing-page { padding: 8px 2px 25px; }
+    .billing-heading { padding: 22px 19px; }
+    .billing-heading h1 { font-size: 23px; }
+    .billing-section { padding: 17px 13px; }
+    .player-bill-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .make-bill-button { width: 100%; }
+}
+</style>
+
+<div class="billing-page">
+
+    <a class="billing-back" href="{% url 'billing:table' table.pk %}">
+        &larr; Back to tables
+    </a>
+
+    <div class="billing-heading">
+        <h1>Bill &amp; Payment</h1>
+        <p>{{ table.name }} &nbsp;|&nbsp; Manage player bills and payments</p>
+    </div>
+
+    {% if messages %}
+        {% for m in messages %}
+            <div class="billing-alert">{{ m }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="billing-section">
+        <h2>Players to Bill</h2>
+        <p class="section-description">
+            Players with outstanding unbilled playing charges appear here.
+        </p>
+
+        {% for p in people %}
+            <form method="post" action="{% url 'billing:visit_make' day.pk %}"
+                  class="player-bill-card">
+                {% csrf_token %}
+                <input type="hidden" name="key_type" value="{{ p.key.0 }}">
+                <input type="hidden" name="key_value" value="{{ p.key.1 }}">
+
+                <div class="player-info">
+                    <strong>{{ p.name }}</strong>
+                    <span>{{ p.count }} billable item(s)</span>
+                    <span class="player-total">Rs. {{ p.total }}</span>
+                </div>
+
+                <button type="submit" class="make-bill-button">
+                    Create Bill
+                </button>
+            </form>
+        {% empty %}
+            <div class="empty-state">
+                <strong>No pending bills</strong>
+                <p style="margin:7px 0 0;">
+                    Nobody has anything to bill on this table right now.
+                </p>
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="billing-section">
+        <h2>Previously Created Bills</h2>
+        <p class="section-description">
+            Open a bill to view its details and payment information.
+        </p>
+
+        <div class="billing-table-wrap">
+            <table class="billing-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Bill Amount</th>
+                        <th>Payment Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bills %}
+                        <tr>
+                            <td><strong>{{ b.name }}</strong></td>
+                            <td class="bill-amount">Rs. {{ b.subtotal }}</td>
+                            <td>
+                                <span class="status-badge">
+                                    {{ b.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a class="open-bill"
+                                   href="{% url 'billing:bill' b.pk %}">
+                                    Open Bill
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    No bills have been created for this table yet.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+

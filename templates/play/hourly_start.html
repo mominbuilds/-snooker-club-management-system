@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Per hour - {{ table.name }}</title>
+<style>
+.customer-slot { position:relative; margin-bottom:18px; max-width:420px; }
+.customer-name { width:100%; padding:11px; box-sizing:border-box; }
+.suggestions { display:none; position:absolute; top:100%; left:0; right:0; background:white; border:1px solid #bbb; max-height:190px; overflow-y:auto; z-index:10; }
+.suggestions button { display:block; width:100%; padding:10px; text-align:left; border:0; background:white; cursor:pointer; }
+.suggestions button:hover { background:#e8f2ff; }
+</style>
+</head>
+<body>
+<p><a href="{% url 'play:board' %}">Back to tables</a></p>
+<h1>Start per hour - {{ table.name }}</h1>
+{% if messages %}
+<ul>{% for m in messages %}<li>{{ m.tags }}: {{ m }}</li>{% endfor %}</ul>
+{% endif %}
+<p>One player pays. Time is rounded up to the next half hour.</p>
+
+<form method="post">
+{% csrf_token %}
+<div class="customer-slot">
+<strong>Player</strong><br>
+<input type="hidden" name="p1_customer" class="customer-id" value="{{ posted.p1_customer }}">
+<input type="text" name="p1_name" class="customer-name" value="{{ posted.p1_name }}" maxlength="100" placeholder="Search saved customers or type any name" autocomplete="off">
+<div class="suggestions">
+{% for c in customers %}
+<button type="button" data-id="{{ c.pk }}" data-name="{{ c.name|escape }}">{{ c.name }}{% if c.phone %} ({{ c.phone }}){% endif %}</button>
+{% endfor %}
+</div>
+</div>
+<p><button type="submit" style="font-size:18px;padding:10px;">Start per hour</button></p>
+</form>
+
+<script>
+document.querySelectorAll('.customer-slot').forEach(function(slot) {
+  const input = slot.querySelector('.customer-name');
+  const hidden = slot.querySelector('.customer-id');
+  const box = slot.querySelector('.suggestions');
+  const buttons = Array.from(box.querySelectorAll('button'));
+
+  const selected = buttons.find(b => b.dataset.id === hidden.value);
+  if (selected && !input.value) input.value = selected.dataset.name;
+
+  input.addEventListener('input', function() {
+    hidden.value = '';
+    const q = input.value.trim().toLowerCase();
+    let found = 0;
+    buttons.forEach(function(b) {
+      const match = q && b.dataset.name.toLowerCase().startsWith(q);
+      b.style.display = match ? 'block' : 'none';
+      if (match) found++;
+    });
+    box.style.display = found ? 'block' : 'none';
+  });
+
+  buttons.forEach(function(b) {
+    b.addEventListener('click', function() {
+      input.value = b.dataset.name;
+      hidden.value = b.dataset.id;
+      box.style.display = 'none';
+    });
+  });
+
+  input.addEventListener('focus', function() {
+    if (input.value.trim()) input.dispatchEvent(new Event('input'));
+  });
+  document.addEventListener('click', function(e) {
+    if (!slot.contains(e.target)) box.style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>

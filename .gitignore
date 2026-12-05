@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Django database and private data
+db.sqlite3
+db.sqlite3-*
+backups/
+media/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local backups
+*.bak
+*.bak-*
+
+# Generated files
+staticfiles/
+*.log
+.pytest_cache/
+.coverage
+
+# Editors
+.vscode/
+.idea/
+
+# Local test reports
+billing_latest_report.txt
+billing_report.txt
+billing_test_report.txt
+
+# Historical and error backups
+*_before_*.*
+*.error-backup
+# All backup file variations
+*.bak*

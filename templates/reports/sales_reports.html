@@ -1,0 +1,90 @@
+﻿{% extends "base.html" %}
+{% block title %}Sales Reports | Snooker Club{% endblock %}
+
+{% block content %}
+<style>
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px;}
+.report-head h1{margin:0;color:#173e2b;font-size:30px;}
+.report-subtitle{margin:7px 0 0;color:#78867d;font-size:14px;}
+.report-banner{background:linear-gradient(120deg,#124c32,#218052);border-radius:15px;padding:23px 26px;color:white;margin-bottom:25px;box-shadow:0 5px 18px rgba(20,70,43,.12);}
+.report-banner h2{margin:0 0 7px;font-size:19px;}
+.report-banner p{margin:0;color:#e0eee5;font-size:13px;line-height:1.6;}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;}
+.report-card{background:white;border:1px solid #e0e9e2;border-radius:14px;padding:21px;box-shadow:0 4px 15px rgba(20,60,40,.055);display:flex;flex-direction:column;min-width:0;}
+.report-card.private{border-top:4px solid #b18a42;}
+.report-card.table{border-top:4px solid #218052;}
+.report-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;}
+.report-card h2{margin:0;color:#204b35;font-size:21px;overflow-wrap:anywhere;}
+.report-type{font-size:10px;font-weight:800;letter-spacing:.6px;padding:7px 10px;border-radius:20px;background:#e8f4eb;color:#21633e;white-space:nowrap;}
+.private .report-type{background:#f8f0df;color:#886a2d;}
+.report-description{color:#78867d;font-size:13px;line-height:1.6;margin:0 0 20px;}
+.report-open{display:flex;align-items:center;justify-content:center;margin-top:auto;min-height:44px;padding:11px 14px;background:#17643c;color:white;text-decoration:none;border-radius:8px;font-size:13px;font-weight:800;}
+.report-open:hover{background:#104b2c;}
+.report-count{font-size:12px;color:#829087;margin-bottom:15px;}
+.report-empty{background:white;border:1px dashed #cbd9ce;padding:35px;text-align:center;border-radius:12px;color:#718078;}
+@media(max-width:500px){.report-head h1{font-size:25px;}.report-banner{padding:19px;}.report-card{padding:18px;}}
+</style>
+
+<div class="report-head">
+  <div>
+    <h1>Sales & Reports</h1>
+    <p class="report-subtitle">Financial performance and operating reports for your snooker club.</p>
+  </div>
+</div>
+
+<div class="report-banner">
+  <h2>Club Performance Reports</h2>
+  <p>Select any snooker table or the Private Room to view its earnings, playing activity, operating hours, discounts and payment details for a selected date range.</p>
+</div>
+
+<section style="background:linear-gradient(120deg,#edf6ef,#f8fbf8);border:1px solid #cfe2d2;border-radius:15px;padding:22px 24px;margin-bottom:25px;box-shadow:0 4px 15px rgba(20,60,40,.05);">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:220px;">
+      <span style="display:inline-block;background:#dceee0;color:#21633e;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:900;letter-spacing:.5px;margin-bottom:10px;">CLUB-WIDE REPORT</span>
+      <h2 style="margin:0 0 7px;color:#173e2b;font-size:21px;">Final Combined Club Report</h2>
+      <p style="margin:0;color:#718078;font-size:13px;line-height:1.6;">View the complete financial and operational performance of all snooker tables and the Private Room together, with date filters and individual location breakdowns.</p>
+    </div>
+    <a href="{% url 'reports:combined_report' %}" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:#17643c;color:white;text-decoration:none;border-radius:8px;font-size:13px;font-weight:850;white-space:nowrap;">
+      Open Combined Report &nbsp; ?
+    </a>
+  </div>
+</section>
+
+<div class="report-count">
+  {{ tables|length }} individual report location{{ tables|length|pluralize }} available
+</div>
+
+{% if tables %}
+<div class="report-grid">
+  {% for table in tables %}
+  <article class="report-card {% if table.kind == 'private_room' %}private{% else %}table{% endif %}">
+    <div class="report-card-top">
+      <h2>{{ table.name }}</h2>
+      {% if table.kind == 'private_room' %}
+        <span class="report-type">PRIVATE ROOM</span>
+      {% else %}
+        <span class="report-type">SNOOKER TABLE</span>
+      {% endif %}
+    </div>
+
+    <p class="report-description">
+      {% if table.kind == 'private_room' %}
+        View the Private Room's financial performance, playing duration, games and discounts.
+      {% else %}
+        View this table's earnings, working hours, booked time, games and financial activity.
+      {% endif %}
+    </p>
+
+    <a class="report-open" href="{% url 'reports:table_report' table.pk %}">
+      View Individual Report &nbsp; →
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="report-empty">
+  <h3 style="margin:0 0 8px;color:#294c36;">No tables found</h3>
+  <p style="margin:0;">Add a snooker table or Private Room to start viewing reports.</p>
+</div>
+{% endif %}
+{% endblock %}

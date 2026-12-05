@@ -1,0 +1,434 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Price Management{% endblock %}
+
+{% block content %}
+<style>
+.price-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+.price-header h1 {
+    margin:0;
+    color:#173e2b;
+    font-size:29px;
+}
+.price-header p {
+    margin:7px 0 0;
+    color:#829087;
+    font-size:13px;
+}
+.price-back {
+    display:inline-block;
+    padding:10px 16px;
+    border:1px solid #dce8df;
+    border-radius:8px;
+    color:#286342;
+    font-size:13px;
+    font-weight:700;
+    background:white;
+}
+.price-back:hover {background:#f1f7f2;}
+.price-intro {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    background:#eaf4ed;
+    border:1px solid #d6e8db;
+    border-radius:12px;
+    padding:16px 19px;
+    margin-bottom:24px;
+}
+.price-intro-icon {
+    width:42px;
+    height:42px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    background:#17643c;
+    color:white;
+    font-size:20px;
+    font-weight:700;
+}
+.price-intro strong {
+    display:block;
+    color:#24583a;
+    font-size:14px;
+}
+.price-intro span {
+    display:block;
+    color:#718879;
+    font-size:12px;
+    margin-top:4px;
+}
+.price-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+}
+.price-card {
+    background:#fff;
+    border:1px solid #e1eae3;
+    border-radius:13px;
+    padding:22px;
+    box-shadow:0 4px 16px rgba(20,60,40,.035);
+    min-width:0;
+}
+.price-card.private-card {
+    border-color:#b9d9c3;
+    background:linear-gradient(145deg,#ffffff,#f5faf6);
+}
+.price-card-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding-bottom:16px;
+    margin-bottom:19px;
+    border-bottom:1px solid #edf1ed;
+}
+.price-card-head h2 {
+    margin:0;
+    color:#214b32;
+    font-size:18px;
+}
+.price-badge {
+    background:#eaf4ed;
+    color:#277047;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.private-card .price-badge {
+    background:#dcefe2;
+}
+.price-fields {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:17px 14px;
+}
+.price-field {
+    min-width:0;
+}
+.price-field label {
+    display:block;
+    color:#536d5b;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+.price-input-wrap {
+    display:flex;
+    align-items:center;
+    border:1px solid #dce6de;
+    border-radius:8px;
+    overflow:hidden;
+    background:#fbfdfb;
+    transition:.2s;
+}
+.price-input-wrap:focus-within {
+    border-color:#5b9b70;
+    box-shadow:0 0 0 3px rgba(91,155,112,.10);
+    background:white;
+}
+.price-currency {
+    padding:0 10px;
+    color:#64806d;
+    font-size:12px;
+    font-weight:700;
+    border-right:1px solid #e5ece6;
+}
+.price-input-wrap input {
+    width:100%;
+    min-width:0;
+    padding:11px 10px;
+    border:0;
+    outline:none;
+    background:transparent;
+    color:#244b34;
+    font-size:14px;
+    font-weight:600;
+}
+.price-input-wrap input::placeholder {
+    color:#b0bbb3;
+}
+.not-set {
+    display:block;
+    margin-top:5px;
+    color:#b47a20;
+    font-size:10px;
+}
+.note-field {
+    margin-top:18px;
+}
+.note-field label {
+    display:block;
+    color:#536d5b;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+.note-field input {
+    width:100%;
+    box-sizing:border-box;
+    padding:11px 12px;
+    border:1px solid #dce6de;
+    border-radius:8px;
+    outline:none;
+    background:#fbfdfb;
+    color:#244b34;
+    font-size:13px;
+}
+.note-field input:focus {
+    border-color:#5b9b70;
+    background:white;
+    box-shadow:0 0 0 3px rgba(91,155,112,.10);
+}
+.save-price-btn {
+    width:100%;
+    margin-top:20px;
+    padding:12px 15px;
+    border:0;
+    border-radius:8px;
+    background:#17643c;
+    color:white;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+.save-price-btn:hover {
+    background:#104b2c;
+    transform:translateY(-1px);
+}
+.empty-tables {
+    background:white;
+    border:1px solid #e1eae3;
+    border-radius:12px;
+    padding:35px;
+    text-align:center;
+    color:#829087;
+}
+.history-section {
+    margin-top:32px;
+    background:white;
+    border:1px solid #e1eae3;
+    border-radius:13px;
+    overflow:hidden;
+    box-shadow:0 4px 16px rgba(20,60,40,.035);
+}
+.history-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:21px 23px;
+    border-bottom:1px solid #edf1ed;
+}
+.history-head h2 {
+    margin:0;
+    color:#214b32;
+    font-size:18px;
+}
+.history-head span {
+    color:#829087;
+    font-size:11px;
+    background:#f1f6f2;
+    padding:6px 10px;
+    border-radius:20px;
+}
+.history-scroll {
+    width:100%;
+    overflow-x:auto;
+}
+.history-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:720px;
+}
+.history-table th {
+    padding:13px 15px;
+    background:#f5f8f5;
+    color:#63776a;
+    text-align:left;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.history-table td {
+    padding:13px 15px;
+    border-top:1px solid #edf1ed;
+    color:#43594a;
+    font-size:12px;
+}
+.history-table tbody tr:hover {
+    background:#f8fbf8;
+}
+.history-table .amount {
+    color:#17643c;
+    font-weight:700;
+    white-space:nowrap;
+}
+.history-table .table-name {
+    color:#28563a;
+    font-weight:700;
+}
+.history-empty {
+    padding:35px!important;
+    text-align:center;
+    color:#829087!important;
+}
+.price-messages {
+    margin-bottom:20px;
+}
+.price-message {
+    padding:12px 15px;
+    border-radius:8px;
+    margin-bottom:9px;
+    font-size:13px;
+    background:#eaf4ed;
+    border:1px solid #d6e8db;
+    color:#24583a;
+}
+@media(max-width:850px) {
+    .price-grid {grid-template-columns:1fr;}
+}
+@media(max-width:550px) {
+    .price-header h1 {font-size:25px;}
+    .price-card {padding:18px 15px;}
+    .price-fields {grid-template-columns:1fr 1fr;gap:14px 10px;}
+    .price-card-head h2 {font-size:16px;}
+    .history-head {padding:17px;}
+}
+</style>
+
+<div class="price-header">
+    <div>
+        <h1>Price Management</h1>
+        <p>Manage game rates for every table and private room.</p>
+    </div>
+    <a href="{% url 'accounts:admin_dashboard' %}" class="price-back">← Back to Dashboard</a>
+</div>
+
+<div class="price-intro">
+    <div class="price-intro-icon">Rs</div>
+    <div>
+        <strong>Club Pricing Control</strong>
+        <span>Update individual game rates below. Each save applies to the selected table.</span>
+    </div>
+</div>
+
+{% if messages %}
+<div class="price-messages">
+    {% for m in messages %}
+    <div class="price-message">{{ m }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if table_rows %}
+<div class="price-grid">
+    {% for row in table_rows %}
+    <div class="price-card {% if 'Private' in row.table.name %}private-card{% endif %}">
+        <div class="price-card-head">
+            <h2>{{ row.table.name }}</h2>
+            <span class="price-badge">
+                {% if 'Private' in row.table.name %}PRIVATE ROOM{% else %}SNOOKER TABLE{% endif %}
+            </span>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="table_id" value="{{ row.table.id }}">
+
+            <div class="price-fields">
+                {% for f in row.fields %}
+                <div class="price-field">
+                    <label for="price-{{ row.table.id }}-{{ f.name }}">{{ f.label }}</label>
+                    <div class="price-input-wrap">
+                        <span class="price-currency">Rs.</span>
+                        <input
+                            id="price-{{ row.table.id }}-{{ f.name }}"
+                            type="text"
+                            inputmode="numeric"
+                            name="{{ f.name }}"
+                            value="{{ f.current|default_if_none:'' }}"
+                            placeholder="Enter amount"
+                        >
+                    </div>
+                    {% if f.current is None %}
+                    <span class="not-set">Not set yet</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="note-field">
+                <label for="note-{{ row.table.id }}">Note (Optional)</label>
+                <input
+                    id="note-{{ row.table.id }}"
+                    type="text"
+                    name="note"
+                    maxlength="200"
+                    placeholder="Add a note about this price update..."
+                >
+            </div>
+
+            <button type="submit" class="save-price-btn">
+                Save Prices for {{ row.table.name }}
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-tables">No tables found.</div>
+{% endif %}
+
+<div class="history-section">
+    <div class="history-head">
+        <h2>Price History</h2>
+        <span>Last 100 changes</span>
+    </div>
+
+    <div class="history-scroll">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>DATE & TIME</th>
+                    <th>TABLE / ROOM</th>
+                    <th>PRICE TYPE</th>
+                    <th>AMOUNT</th>
+                    <th>CHANGED BY</th>
+                    <th>NOTE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in history %}
+                <tr>
+                    <td>{{ p.effective_from|date:"d M Y, H:i" }}</td>
+                    <td class="table-name">{{ p.table.name }}</td>
+                    <td>{{ p.get_price_type_display }}</td>
+                    <td class="amount">Rs. {{ p.amount }}</td>
+                    <td>{{ p.changed_by|default:"-" }}</td>
+                    <td>{{ p.note|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="history-empty">No price changes recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

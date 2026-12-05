@@ -1,0 +1,199 @@
+﻿{% extends "base.html" %}
+{% block title %}Tables Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.play-head {display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px;}
+.play-head h1 {margin:0;color:#173e2b;font-size:30px;}
+.play-links {display:flex;gap:10px;flex-wrap:wrap;}
+.play-links a,.action-link {text-decoration:none;color:#21633e;background:#e8f4eb;padding:11px 16px;border-radius:8px;font-weight:700;font-size:13px;}
+.table-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px;}
+.table-card {background:white;border:1px solid #e0e9e2;border-radius:15px;padding:22px;box-shadow:0 4px 15px rgba(20,60,40,.055);min-width:0;}
+.table-top {display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:17px;border-bottom:1px solid #edf1ed;}
+.table-top h2 {margin:0;color:#204b35;font-size:21px;}
+.badge {padding:8px 13px;border-radius:30px;font-size:11px;font-weight:800;letter-spacing:.5px;}
+.free {background:#e4f5e9;color:#18703d;}
+.running {background:#fff0d8;color:#946000;}
+.open {background:#e8efff;color:#315b9c;}
+.table-kind {font-size:12px;color:#87938a;margin-top:6px;}
+.table-section {margin-top:19px;}
+.section-label {font-size:12px;text-transform:uppercase;letter-spacing:.7px;font-weight:800;color:#829087;margin-bottom:10px;}
+.player-box {background:#f5f8f5;padding:15px;border-radius:10px;color:#294c36;line-height:1.7;font-size:14px;}
+.versus {text-align:center;color:#89968d;font-weight:800;font-size:12px;margin:8px 0;}
+.action-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px;}
+.action-btn {display:flex;justify-content:center;align-items:center;text-align:center;min-height:46px;padding:11px 12px;border-radius:8px;background:#17643c;color:white;text-decoration:none;font-size:13px;font-weight:700;border:0;cursor:pointer;}
+.action-btn:hover {background:#104b2c;}
+.action-btn.secondary {background:#e9f3ec;color:#24633d;}
+.action-btn.secondary:hover {background:#d8ebdd;}
+.action-btn.danger {background:#fff0ed;color:#a43b30;}
+.action-btn.danger:hover {background:#ffe1dc;}
+.action-btn.full {grid-column:1/-1;}
+.loser-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.loser-form button {width:100%;min-height:48px;padding:10px;border:0;border-radius:8px;background:#fff0ed;color:#a43b30;font-weight:700;cursor:pointer;}
+.loser-form button:hover {background:#ffe0da;}
+.player-names {font-weight:700;font-size:15px;}
+.small-info {font-size:13px;color:#718078;margin-top:9px;}
+.quit-form {display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.quit-form input {flex:1;min-width:150px;padding:11px;border:1px solid #dce5de;border-radius:8px;}
+.quit-form button {padding:10px 15px;border:0;border-radius:8px;background:#fff0ed;color:#a43b30;font-weight:700;cursor:pointer;}
+.message-list {list-style:none;padding:0;margin:0 0 20px;}
+.message-list li {padding:13px 17px;border-radius:8px;background:#e8f5ec;color:#205e37;margin-bottom:8px;}
+.empty-state {background:white;border:1px dashed #cbd9ce;padding:35px;text-align:center;border-radius:12px;color:#718078;}
+@media(max-width:500px) {
+ .table-grid {grid-template-columns:1fr;}
+ .table-card {padding:17px;}
+ .play-head h1 {font-size:25px;}
+ .action-grid {grid-template-columns:1fr 1fr;}
+}
+</style>
+
+<div class="play-head">
+  <div>
+    <h1>Table Management</h1>
+    <p style="margin:7px 0 0;color:#78867d;">Manage games, players and table activity.</p>
+  </div>
+  <div class="play-links">
+    <a href="{% url 'billing:history' %}">Sales History</a>
+    <a href="{% url 'billing:discounts' %}">Discount History</a>
+  </div>
+</div>
+
+{% if messages %}
+<ul class="message-list">
+  {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<div class="table-grid">
+{% for row in rows %}
+  <article class="table-card">
+    <div class="table-top">
+      <div>
+        <h2>{{ row.table.name }}</h2>
+        <div class="table-kind">{% if row.table.kind == 'private_room' %}Private Room{% else %}Snooker Table{% endif %}</div>
+      </div>
+      {% if row.running %}
+        <span class="badge running">● RUNNING</span>
+      {% elif row.day %}
+        <span class="badge open">● OPEN</span>
+      {% else %}
+        <span class="badge free">● FREE</span>
+      {% endif %}
+    </div>
+
+    <div class="action-grid">
+      <a class="action-btn secondary full" href="{% url 'billing:table' row.table.pk %}">Billing & Payments →</a>
+    </div>
+
+    {% if row.running %}
+      <div class="table-section">
+        <div class="section-label">Current Session</div>
+        <div class="player-box">
+          <div class="player-names">{{ row.running.get_mode_display }}</div>
+          <div class="small-info">Started at {{ row.running.started_at|time:"h:i A" }}</div>
+
+          {% if row.running.mode == 'single' %}
+            <div style="margin-top:13px;"><strong>{{ row.side_a|join:", " }}</strong></div>
+            <div class="versus">VS</div>
+            <div><strong>{{ row.side_b|join:", " }}</strong></div>
+          {% elif row.running.mode == 'double' %}
+            <div style="margin-top:13px;"><strong>Team A:</strong> {{ row.side_a|join:" & " }}</div>
+            <div class="versus">VS</div>
+            <div><strong>Team B:</strong> {{ row.side_b|join:" & " }}</div>
+          {% elif row.running.mode == 'century' %}
+            <div style="margin-top:13px;"><strong>Players:</strong> {{ row.side_a|join:", " }}</div>
+          {% elif row.running.mode == 'hourly' %}
+            <div style="margin-top:13px;"><strong>Player:</strong> {{ row.side_a|join:", " }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="table-section">
+        <div class="section-label">
+          {% if row.running.mode == 'hourly' %}Session Controls
+          {% else %}Select Losing Player / Team{% endif %}
+        </div>
+
+        {% if row.running.mode == 'single' or row.running.mode == 'double' %}
+          <div class="loser-grid">
+            <form class="loser-form" method="post" action="{% url 'play:end' row.running.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="losing_side" value="A">
+              <button type="submit" onclick="return confirm('Confirm that this side lost?');">
+                {% if row.running.mode == 'single' %}{{ row.side_a|join:", " }} lost{% else %}Team A lost{% endif %}
+              </button>
+            </form>
+            <form class="loser-form" method="post" action="{% url 'play:end' row.running.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="losing_side" value="B">
+              <button type="submit" onclick="return confirm('Confirm that this side lost?');">
+                {% if row.running.mode == 'single' %}{{ row.side_b|join:", " }} lost{% else %}Team B lost{% endif %}
+              </button>
+            </form>
+          </div>
+        {% elif row.running.mode == 'century' %}
+          <div class="loser-grid">
+            {% for p in row.all_players %}
+              <form class="loser-form" method="post" action="{% url 'play:century_end' row.running.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="player_id" value="{{ p.pk }}">
+                <button type="submit" onclick="return confirm('Confirm that {{ p.name }} lost the Century?');">{{ p.name }} lost</button>
+              </form>
+            {% endfor %}
+          </div>
+        {% elif row.running.mode == 'hourly' %}
+          <form method="post" action="{% url 'play:hourly_end' row.running.pk %}">
+            {% csrf_token %}
+            <button class="action-btn full" type="submit" onclick="return confirm('End this hourly session?');">End Hourly Session</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <form class="quit-form" method="post" action="{% url 'play:quit' row.running.pk %}">
+        {% csrf_token %}
+        <input type="text" name="reason" maxlength="200" placeholder="Reason for quitting (required)" required>
+        <button type="submit" onclick="return confirm('Quit this session? No charge will be made.');">Quit Session</button>
+      </form>
+
+    {% elif row.day %}
+      <div class="table-section">
+        <div class="section-label">Table Status</div>
+        <div class="player-box">
+          <strong>Table is open and available.</strong>
+          <div class="small-info">Opened at {{ row.day.opened_at|time:"h:i A" }} · No active game</div>
+        </div>
+      </div>
+      <div class="action-grid">
+        <a class="action-btn" href="{% url 'play:start' row.table.pk %}?same=1">Same Players</a>
+        <a class="action-btn secondary" href="{% url 'play:start' row.table.pk %}">New Frame</a>
+        <a class="action-btn secondary" href="{% url 'play:century_start' row.table.pk %}">Start Century</a>
+        {% if row.table.kind == 'private_room' %}
+          <a class="action-btn secondary" href="{% url 'play:hourly_start' row.table.pk %}">Start Per Hour</a>
+        {% endif %}
+      </div>
+      <form method="post" action="{% url 'play:close' row.table.pk %}" style="margin-top:14px;">
+        {% csrf_token %}
+        <button class="action-btn danger full" type="submit" onclick="return confirm('Close this table for today?');">Close Table for Today</button>
+      </form>
+
+    {% else %}
+      <div class="table-section">
+        <div class="player-box">
+          <strong>Ready for a new session</strong>
+          <div class="small-info">This table is currently free.</div>
+        </div>
+      </div>
+      <div class="action-grid">
+        <a class="action-btn" href="{% url 'play:start' row.table.pk %}">Start Frame</a>
+        <a class="action-btn secondary" href="{% url 'play:century_start' row.table.pk %}">Start Century</a>
+        {% if row.table.kind == 'private_room' %}
+          <a class="action-btn secondary full" href="{% url 'play:hourly_start' row.table.pk %}">Start Per Hour</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </article>
+{% empty %}
+  <div class="empty-state">No tables have been added yet.</div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,301 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ table.name }} Report | Snooker Club{% endblock %}
+
+{% block content %}
+<style>
+.individual-report{max-width:1250px;margin:0 auto;padding-bottom:30px;}
+.report-header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px;}
+.report-header h1{margin:0;color:#173e2b;font-size:29px;}
+.report-subtitle{margin:6px 0 0;color:#78867d;font-size:13px;}
+.back-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;background:#edf4ef;color:#245b39;text-decoration:none;border:1px solid #d8e6da;border-radius:8px;font-size:12px;font-weight:800;}
+.report-banner{background:linear-gradient(120deg,#124c32,#218052);border-radius:14px;padding:22px 24px;color:white;margin-bottom:22px;box-shadow:0 5px 18px rgba(20,70,43,.12);}
+.report-banner-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.report-banner h2{margin:0;font-size:21px;}
+.report-banner p{margin:7px 0 0;color:#e0eee5;font-size:13px;line-height:1.6;}
+.location-tag{display:inline-block;padding:7px 11px;border-radius:20px;background:rgba(255,255,255,.15);font-size:10px;font-weight:900;letter-spacing:.6px;}
+.filter-panel,.report-section{background:white;border:1px solid #e1e9e2;border-radius:13px;padding:19px;margin-bottom:21px;box-shadow:0 3px 13px rgba(20,60,40,.045);}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.section-heading h2{margin:0;color:#214b34;font-size:17px;}
+.section-note{font-size:11px;color:#87938a;}
+.filter-fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;}
+.filter-fields label{display:block;font-size:11px;font-weight:800;color:#65766a;margin-bottom:6px;}
+.filter-fields input{width:100%;min-height:40px;padding:8px 10px;border:1px solid #dce5dd;border-radius:7px;color:#294535;background:#fff;}
+.apply-button{min-height:40px;padding:0 19px;border:0;border-radius:7px;background:#17643c;color:white;font-weight:800;cursor:pointer;}
+.quick-ranges{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;}
+.quick-ranges button{border:1px solid #dce7de;background:#f6faf6;color:#376047;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.quick-ranges button:hover{background:#e6f2e8;}
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}
+.metric-card{min-width:0;border:1px solid #e5ece6;border-radius:10px;padding:15px;background:#fff;}
+.metric-label{font-size:11px;color:#78867d;font-weight:700;line-height:1.4;}
+.metric-value{margin-top:8px;color:#204b35;font-size:23px;font-weight:900;overflow-wrap:anywhere;}
+.metric-description{margin-top:5px;color:#96a198;font-size:10px;line-height:1.4;}
+.metric-card.green{background:#f2f8f3;border-color:#dcebdd;}
+.metric-card.gold{background:#fbf8ef;border-color:#eee4c9;}
+.metric-card.blue{background:#f2f6fa;border-color:#dce6ef;}
+.metric-card.red{background:#fcf4f2;border-color:#f0dfdb;}
+.daily-table-wrap{overflow-x:auto;}
+.daily-table{width:100%;border-collapse:collapse;min-width:350px;}
+.daily-table th,.daily-table td{padding:11px 13px;border-bottom:1px solid #edf1ed;text-align:left;font-size:12px;}
+.daily-table th{background:#f3f7f3;color:#617166;font-size:10px;text-transform:uppercase;letter-spacing:.4px;}
+.daily-table td{color:#344d3c;}
+.daily-table td:last-child,.daily-table th:last-child{text-align:right;font-weight:800;}
+.daily-table tr:last-child td{border-bottom:0;}
+.daily-total{background:#f5f9f5;font-weight:900;}
+.empty-state{padding:24px;text-align:center;border:1px dashed #d5e0d6;border-radius:9px;color:#829087;font-size:12px;}
+.report-footer{margin-top:15px;color:#87938a;font-size:10px;text-align:center;}
+@media(max-width:650px){
+ .report-header h1{font-size:24px;}
+ .report-banner{padding:19px;}
+ .filter-panel,.report-section{padding:15px;}
+ .filter-fields{grid-template-columns:1fr;}
+ .apply-button{width:100%;}
+ .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+ .metric-card{padding:12px;}
+ .metric-value{font-size:19px;}
+}
+@media(max-width:380px){.metrics-grid{grid-template-columns:1fr;}}
+@media print{
+ .back-link,.filter-panel{display:none!important;}
+ .individual-report{max-width:none;}
+ .report-section,.report-banner,.metric-card{break-inside:avoid;box-shadow:none;}
+}
+</style>
+
+<div class="individual-report">
+
+  <div class="report-header">
+    <div>
+      <h1>{{ table.name }} Report</h1>
+      <p class="report-subtitle">Individual financial and operational performance.</p>
+    </div>
+    <a href="{% url 'reports:sales_reports' %}" class="back-link">← Back to Sales Reports</a>
+  </div>
+
+  <div class="report-banner">
+    <div class="report-banner-top">
+      <h2>{{ table.name }}</h2>
+      {% if table.kind == "private_room" %}
+        <span class="location-tag">PRIVATE ROOM REPORT</span>
+      {% else %}
+        <span class="location-tag">SNOOKER TABLE REPORT</span>
+      {% endif %}
+    </div>
+    <p>
+      Performance for {{ from_date|date:"d M Y" }} to {{ to_date|date:"d M Y" }}.
+      All figures and operating statistics below belong exclusively to this location.
+    </p>
+  </div>
+
+  <section class="filter-panel">
+    <div class="section-heading">
+      <h2>Report Date Range</h2>
+      <span class="section-note">Select a period to update the report</span>
+    </div>
+
+    <form method="get" id="reportFilter">
+      <div class="filter-fields">
+        <div>
+          <label for="from_date">From Date</label>
+          <input type="date" id="from_date" name="from_date" value="{{ from_date|date:'Y-m-d' }}" required>
+        </div>
+        <div>
+          <label for="to_date">To Date</label>
+          <input type="date" id="to_date" name="to_date" value="{{ to_date|date:'Y-m-d' }}" required>
+        </div>
+        <button type="submit" class="apply-button">Apply Date Range</button>
+      </div>
+
+      <div class="quick-ranges">
+        <button type="button" data-range="today">Today</button>
+        <button type="button" data-range="yesterday">Yesterday</button>
+        <button type="button" data-range="week">This Week</button>
+        <button type="button" data-range="month">This Month</button>
+        <button type="button" data-range="year">This Year</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="report-section">
+    <div class="section-heading">
+      <h2>Financial Performance</h2>
+      <span class="section-note">Amounts in Pakistani Rupees (Rs.)</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Original Charges</div>
+        <div class="metric-value">Rs. {{ report.original_charges|floatformat:0 }}</div>
+        <div class="metric-description">Total charges before bill discounts</div>
+      </div>
+
+      <div class="metric-card gold">
+        <div class="metric-label">Total Discounts</div>
+        <div class="metric-value">Rs. {{ report.bill_discounts|floatformat:0 }}</div>
+        <div class="metric-description">{{ report.discount_count }} discount entries recorded</div>
+      </div>
+
+      <div class="metric-card green">
+        <div class="metric-label">Net Billed After Discounts</div>
+        <div class="metric-value">Rs. {{ report.net_billed|floatformat:0 }}</div>
+        <div class="metric-description">Final bill value after discounts</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Cash Received</div>
+        <div class="metric-value">Rs. {{ report.cash_received|floatformat:0 }}</div>
+        <div class="metric-description">Payments received in cash</div>
+      </div>
+
+      <div class="metric-card blue">
+        <div class="metric-label">Online Received</div>
+        <div class="metric-value">Rs. {{ report.online_received|floatformat:0 }}</div>
+        <div class="metric-description">Bank, JazzCash, Easypaisa, Raast and other online payments</div>
+      </div>
+
+      <div class="metric-card green">
+        <div class="metric-label">Total Amount Received</div>
+        <div class="metric-value">Rs. {{ report.total_received|floatformat:0 }}</div>
+        <div class="metric-description">Cash plus online collections</div>
+      </div>
+
+      <div class="metric-card red">
+        <div class="metric-label">Outstanding Balance</div>
+        <div class="metric-value">Rs. {{ report.outstanding|floatformat:0 }}</div>
+        <div class="metric-description">Remaining balance on bills created in this period</div>
+      </div>
+
+      <div class="metric-card gold">
+        <div class="metric-label">Discount Amount Given in Period</div>
+        <div class="metric-value">Rs. {{ report.discount_amount|floatformat:0 }}</div>
+        <div class="metric-description">Total amount from recorded discount entries</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="report-section">
+    <div class="section-heading">
+      <h2>Operational Performance</h2>
+      <span class="section-note">Location utilization and game activity</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Total Operational Time</div>
+        <div class="metric-value">{{ report.working.display }}</div>
+        <div class="metric-description">Total time this location was open</div>
+      </div>
+
+      <div class="metric-card green">
+        <div class="metric-label">Total Booked / Playing Time</div>
+        <div class="metric-value">{{ report.booked.display }}</div>
+        <div class="metric-description">Time occupied by games</div>
+      </div>
+
+      <div class="metric-card gold">
+        <div class="metric-label">Total Free Time</div>
+        <div class="metric-value">{{ report.free.display }}</div>
+        <div class="metric-description">Operational time not occupied by games</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Completed Games</div>
+        <div class="metric-value">{{ report.completed_games }}</div>
+        <div class="metric-description">Games completed during this period</div>
+      </div>
+
+      <div class="metric-card red">
+        <div class="metric-label">Quit Games</div>
+        <div class="metric-value">{{ report.quit_games }}</div>
+        <div class="metric-description">Games quit during this period</div>
+      </div>
+
+      <div class="metric-card blue">
+        <div class="metric-label">Total Discount Entries</div>
+        <div class="metric-value">{{ report.discount_count }}</div>
+        <div class="metric-description">Number of recorded discount entries</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="report-section">
+    <div class="section-heading">
+      <h2>Daily Earnings</h2>
+      <span class="section-note">Daily net billed amount</span>
+    </div>
+
+    {% if report.daily_earnings %}
+      <div class="daily-table-wrap">
+        <table class="daily-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Net Billed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in report.daily_earnings %}
+            <tr>
+              <td>{{ item.date|date:"D, d M Y" }}</td>
+              <td>Rs. {{ item.amount|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="daily-total">
+              <td>Total</td>
+              <td>Rs. {{ report.net_billed|floatformat:0 }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        No bill earnings were recorded for this location during the selected date range.
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="report-footer">
+    {{ table.name }} · Individual Location Report · Snooker Club Management System
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const fromInput = document.getElementById("from_date");
+  const toInput = document.getElementById("to_date");
+  const form = document.getElementById("reportFilter");
+
+  function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  document.querySelectorAll("[data-range]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const today = new Date();
+      const start = new Date(today);
+      const end = new Date(today);
+      const range = button.dataset.range;
+
+      if (range === "yesterday") {
+        start.setDate(today.getDate() - 1);
+        end.setDate(today.getDate() - 1);
+      } else if (range === "week") {
+        start.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+      } else if (range === "month") {
+        start.setDate(1);
+      } else if (range === "year") {
+        start.setMonth(0, 1);
+      }
+
+      fromInput.value = formatDate(start);
+      toInput.value = formatDate(end);
+      form.submit();
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard | Snooker Club{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div class="welcome-copy">
+        <span class="welcome-eyebrow">CLUB MANAGEMENT SYSTEM</span>
+        <h1>Staff Dashboard</h1>
+        <p>Everything you need for daily club operations, all in one place.</p>
+    </div>
+    <div class="welcome-tagline">PLAY <span>&bull;</span> ENJOY <span>&bull;</span> REPEAT</div>
+</section>
+
+<div class="dashboard-section-heading">
+    <div>
+        <span class="section-kicker">DAILY CLUB OPERATIONS</span>
+        <h2 class="section-title">Daily Operations</h2>
+    </div>
+    <span class="section-count">04 MODULES</span>
+</div>
+
+<div class="dashboard-grid">
+
+    <a class="dashboard-card" href="{% url 'play:board' %}">
+        <div class="card-icon">01</div>
+        <div class="card-content">
+            <h3>Tables &amp; Play</h3>
+            <p>Manage tables, start sessions, handle frames and record game results.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'billing:pending_bills' %}">
+        <div class="card-icon">02</div>
+        <div class="card-content">
+            <h3>Pending Bills</h3>
+            <p>View pending customer bills and manage outstanding charges.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'customers:list' %}">
+        <div class="card-icon">03</div>
+        <div class="card-content">
+            <h3>Customers</h3>
+            <p>Add customers, search records and update customer information.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+    <a class="dashboard-card" href="{% url 'play:quit_history' %}">
+        <div class="card-icon">04</div>
+        <div class="card-content">
+            <h3>Quit Games History</h3>
+            <p>Review previous quit games and their recorded details.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+</div>
+
+<div class="dashboard-section-heading">
+    <div>
+        <span class="section-kicker">TRANSACTION RECORDS</span>
+        <h2 class="section-title">Sales &amp; Records</h2>
+    </div>
+    <span class="section-count">01 MODULE</span>
+</div>
+
+<div class="dashboard-grid">
+
+    <a class="dashboard-card" href="{% url 'billing:history' %}">
+        <div class="card-icon">05</div>
+        <div class="card-content">
+            <h3>Sales History</h3>
+            <p>View customer bills, payments and previous sales transactions.</p>
+        </div>
+        <span class="card-arrow">&#8594;</span>
+    </a>
+
+</div>
+
+{% endblock %}

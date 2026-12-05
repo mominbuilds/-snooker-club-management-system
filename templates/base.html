@@ -1,0 +1,1026 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Snooker Club{% endblock %}</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+--green:#126b46;
+--dark:#102d23;
+--sidebar:#10291f;
+--light:#f3f7f4;
+--text:#243b30;
+--muted:#829087;
+--border:#e5ece7;
+}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--text)}
+a{text-decoration:none}
+.app-sidebar{
+position:fixed;top:0;left:0;bottom:0;width:255px;
+background:var(--sidebar);color:white;display:flex;
+flex-direction:column;z-index:100;padding:22px 15px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#456b57 var(--sidebar);
+}
+.brand{padding:5px 13px 25px;border-bottom:1px solid #ffffff18}
+.brand-name{font-size:22px;font-weight:800;letter-spacing:1px}
+.brand-name span{color:#75d5a0}
+.brand-sub{font-size:10px;color:#9aafa2;letter-spacing:2px;margin-top:6px}
+.nav-label{font-size:10px;color:#82988b;font-weight:700;letter-spacing:1.5px;padding:23px 13px 10px}
+.sidebar-nav{display:flex;flex-direction:column;gap:5px}
+.sidebar-nav a{
+display:flex;align-items:center;gap:12px;padding:12px 13px;
+border-radius:8px;color:#c6d5cb;font-size:13px;font-weight:600;
+transition:.2s
+}
+.sidebar-nav a:hover{background:#ffffff12;color:white}
+.sidebar-nav a.active{background:#176b48;color:white;box-shadow:inset 3px 0 #79d7a2}
+.nav-icon{width:22px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff18;padding-top:15px}
+.sidebar-user{padding:8px 12px 15px;color:#a9bcb0;font-size:12px}
+.sidebar-user strong{display:block;color:white;font-size:13px;margin-bottom:4px}
+.logout-button{
+width:100%;padding:11px;border:1px solid #ffffff30;border-radius:8px;
+background:#ffffff0b;color:white;font-weight:600;cursor:pointer
+}
+.logout-button:hover{background:#ffffff18}
+.main-area{margin-left:255px;min-height:100vh}
+.top-header{
+height:72px;background:white;border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 35px;position:sticky;top:0;z-index:50
+}
+.top-title{font-size:13px;color:#74847a}
+.top-title strong{color:#294c39}
+.top-right{font-size:12px;color:#718078}
+.page{max-width:1500px;margin:0 auto;padding:30px 35px 45px}
+.footer{text-align:center;color:#9aa69e;font-size:11px;padding:20px}
+.mobile-brand{display:none}
+.welcome{margin-bottom:28px}
+.welcome h1{font-size:27px;color:#183d2b;margin:0 0 8px}
+.welcome p{margin:0;color:#829087;font-size:13px}
+.section-title{font-size:16px;color:#294d38;margin:27px 0 14px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.dashboard-card{
+display:block;background:white;padding:21px;border:1px solid var(--border);
+border-radius:12px;color:inherit;min-height:140px;
+box-shadow:0 3px 12px #173e2910;transition:.2s
+}
+.dashboard-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px #173e2918;border-color:#9ac9a9}
+.card-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:#e8f4eb;color:var(--green);font-size:21px;margin-bottom:15px}
+.dashboard-card h3{margin:0 0 7px;font-size:15px;color:#214b34}
+.dashboard-card p{margin:0;font-size:12px;line-height:1.6;color:#829087}
+.card-arrow{float:right;color:var(--green);font-size:19px}
+@media(max-width:800px){
+.app-sidebar{width:215px}
+.main-area{margin-left:215px}
+.page{padding:23px 18px}
+.top-header{padding:0 20px}
+}
+@media(max-width:600px){
+.app-sidebar{position:relative;width:100%;height:auto;padding:12px}
+.brand{padding:5px 8px 12px}
+.brand-name{font-size:19px}
+.brand-sub{display:none}
+.nav-label{padding:12px 8px 7px}
+.sidebar-nav{display:grid;grid-template-columns:1fr 1fr}
+.sidebar-nav a{padding:10px 8px;font-size:11px}
+.sidebar-bottom{margin-top:12px}
+.main-area{margin-left:0}
+.top-header{height:55px;padding:0 15px}
+.page{padding:20px 13px}
+.welcome h1{font-size:23px}
+.dashboard-grid{grid-template-columns:1fr 1fr;gap:10px}
+.dashboard-card{padding:15px;min-height:130px}
+}
+@media(max-width:370px){.dashboard-grid{grid-template-columns:1fr}}
+
+/* PREMIUM SNOOKER ADMIN DASHBOARD */
+body.snooker-dashboard-page {
+    background: #06150d;
+    color: #f5f8ef;
+}
+body.snooker-dashboard-page .main-area {
+    background:
+        linear-gradient(90deg, rgba(2,15,8,.16), rgba(2,15,8,.06)),
+        url("/static/images/snooker-table-bg.svg") center center / cover fixed;
+}
+body.snooker-dashboard-page .top-header {
+    background: rgba(3,18,10,.88);
+    border-bottom: 1px solid rgba(135,255,130,.35);
+    color: #f4f7ed;
+    backdrop-filter: blur(16px);
+}
+body.snooker-dashboard-page .top-title,
+body.snooker-dashboard-page .top-right { color: #d5e7d6; }
+body.snooker-dashboard-page .top-title strong { color: #b8f4a9; }
+body.snooker-dashboard-page .page {
+    max-width: 1600px;
+}
+body.snooker-dashboard-page .app-sidebar {
+    background: linear-gradient(180deg,rgba(2,20,11,.98),rgba(0,10,6,.98));
+    border-right: 1px solid rgba(111,255,112,.4);
+    box-shadow: 8px 0 35px rgba(0,0,0,.3);
+}
+body.snooker-dashboard-page .brand {
+    border-bottom-color: rgba(125,255,125,.2);
+}
+body.snooker-dashboard-page .brand-name span { color: #a7f36d; }
+body.snooker-dashboard-page .sidebar-nav a {
+    border: 1px solid transparent;
+}
+body.snooker-dashboard-page .sidebar-nav a:hover {
+    background: rgba(33,190,69,.18);
+    border-color: rgba(122,255,120,.35);
+    color: white;
+}
+body.snooker-dashboard-page .sidebar-nav a.active {
+    background: linear-gradient(110deg,#087b36,#075020);
+    border: 1px solid #49e85f;
+    box-shadow: 0 0 18px rgba(36,255,70,.2), inset 3px 0 #c2ff80;
+}
+body.snooker-dashboard-page .welcome h1 {
+    color: #fff;
+    font-size: clamp(30px,3vw,43px);
+    font-weight: 850;
+    letter-spacing: -.8px;
+    text-shadow: 0 3px 18px #000;
+}
+body.snooker-dashboard-page .welcome p {
+    color: #e0eee0;
+    font-size: 14px;
+}
+body.snooker-dashboard-page .section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    margin: 22px 0 14px;
+    border: 1px solid rgba(175,255,85,.55);
+    border-radius: 12px;
+    background: linear-gradient(110deg,rgba(13,111,38,.92),rgba(5,35,15,.9));
+    color: #fff;
+    box-shadow: 0 0 18px rgba(54,255,54,.15);
+}
+body.snooker-dashboard-page .dashboard-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 150px;
+    padding: 21px;
+    border: 1px solid rgba(123,255,100,.62);
+    border-radius: 17px;
+    background: linear-gradient(135deg,rgba(3,37,16,.82),rgba(5,83,31,.62));
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.1);
+    backdrop-filter: blur(5px);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+body.snooker-dashboard-page .dashboard-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg,rgba(255,255,255,.08),transparent 45%);
+}
+body.snooker-dashboard-page .dashboard-card:hover {
+    transform: translateY(-5px);
+    border-color: #c6ff55;
+    box-shadow: 0 12px 30px rgba(0,0,0,.4),0 0 22px rgba(71,255,48,.24);
+}
+body.snooker-dashboard-page .card-icon {
+    background: linear-gradient(145deg,rgba(49,160,69,.35),rgba(12,67,31,.8));
+    border: 1px solid rgba(160,255,135,.25);
+    color: #d5ff9c;
+    box-shadow: 0 4px 15px rgba(0,0,0,.25);
+}
+body.snooker-dashboard-page .dashboard-card h3 {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+}
+body.snooker-dashboard-page .dashboard-card p {
+    color: #d2e5d2;
+    font-size: 12px;
+}
+body.snooker-dashboard-page .card-arrow {
+    color: #caff75;
+    font-size: 23px;
+}
+body.snooker-dashboard-page .sidebar-user {
+    color: #b8d5bd;
+}
+body.snooker-dashboard-page .logout-button {
+    border-color: rgba(180,255,100,.55);
+    background: rgba(25,110,39,.3);
+    color: #e7ffd6;
+}
+body.snooker-dashboard-page .logout-button:hover {
+    background: rgba(35,150,45,.55);
+}
+body.snooker-dashboard-page .footer { color: #c1d8c2; }
+
+@media(max-width:800px) {
+    body.snooker-dashboard-page .main-area {
+        background-attachment: scroll;
+    }
+}
+
+
+
+/* PREMIUM SNooker DASHBOARD LAYOUT */
+body.snooker-dashboard-page {
+    --accent-green: #36ed35;
+    --accent-yellow: #ffe000;
+    background: #031008;
+    color: #fff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.snooker-dashboard-page .app-sidebar {
+    width: 275px;
+    padding: 18px 12px;
+    background: linear-gradient(180deg, rgba(0,19,9,.99), rgba(0,10,5,.99));
+    border-right: 2px solid rgba(126,255,38,.7);
+    box-shadow: 8px 0 32px rgba(0,0,0,.48);
+}
+
+body.snooker-dashboard-page .brand {
+    text-align: center;
+    padding: 7px 8px 22px;
+    border-bottom: 1px solid rgba(130,255,80,.3);
+}
+
+body.snooker-dashboard-page .brand-emblem {
+    color: #ffda00;
+    font-size: 43px;
+    line-height: 1.1;
+    text-shadow: 0 0 15px rgba(255,213,0,.4);
+}
+
+body.snooker-dashboard-page .brand-name {
+    color: #fff;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: .4px;
+}
+
+body.snooker-dashboard-page .brand-name span {
+    color: #ffe000;
+}
+
+body.snooker-dashboard-page .brand-sub {
+    color: #d6e6d4;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+body.snooker-dashboard-page .nav-label {
+    color: #ffe000;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 20px 12px 10px;
+}
+
+body.snooker-dashboard-page .sidebar-nav {
+    gap: 5px;
+}
+
+body.snooker-dashboard-page .sidebar-nav a {
+    min-height: 45px;
+    padding: 10px 12px;
+    gap: 13px;
+    border-radius: 10px;
+    color: #f4f7ef;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+body.snooker-dashboard-page .nav-icon {
+    width: 27px;
+    flex: 0 0 27px;
+    font-size: 21px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+
+body.snooker-dashboard-page .sidebar-nav a.active {
+    background: linear-gradient(100deg, #b7e900, #078d19 65%, #006019);
+    border: 1px solid #baff39;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(85,255,24,.38);
+}
+
+body.snooker-dashboard-page .sidebar-nav a:hover:not(.active) {
+    background: rgba(26,177,43,.22);
+    border-color: rgba(119,255,70,.35);
+}
+
+body.snooker-dashboard-page .sidebar-bottom {
+    border-top: 1px solid rgba(140,255,80,.3);
+}
+
+body.snooker-dashboard-page .sidebar-user {
+    padding: 12px 12px 16px;
+    color: #ffe000;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.snooker-dashboard-page .sidebar-user strong {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+body.snooker-dashboard-page .logout-button {
+    min-height: 43px;
+    border: 2px solid #e5dc00;
+    border-radius: 10px;
+    background: rgba(0,20,8,.7);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+body.snooker-dashboard-page .main-area {
+    margin-left: 275px;
+    min-height: 100vh;
+    background:
+        linear-gradient(90deg, rgba(0,12,5,.20), rgba(0,10,4,.08)),
+        url("/static/images/snooker-table-bg.svg") center center / cover fixed;
+}
+
+body.snooker-dashboard-page .top-header {
+    height: 78px;
+    padding: 0 30px;
+    background: rgba(0,15,7,.88);
+    border-bottom: 1px solid rgba(106,255,47,.65);
+    backdrop-filter: blur(14px);
+}
+
+body.snooker-dashboard-page .top-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+body.snooker-dashboard-page .top-title strong {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 950;
+}
+
+body.snooker-dashboard-page .top-right {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+body.snooker-dashboard-page .page {
+    max-width: 1700px;
+    padding: 28px 24px 42px;
+}
+
+body.snooker-dashboard-page .welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+    padding: 4px 6px 20px;
+    border-bottom: 1px solid rgba(255,224,0,.35);
+}
+
+body.snooker-dashboard-page .welcome h1 {
+    margin: 0 0 7px;
+    color: #fff;
+    font-size: clamp(30px, 3vw, 43px);
+    line-height: 1.12;
+    font-weight: 950;
+    letter-spacing: -.8px;
+    text-shadow: 0 3px 15px #000;
+}
+
+body.snooker-dashboard-page .welcome p {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+body.snooker-dashboard-page .welcome-tagline {
+    color: #fff;
+    font-size: clamp(17px, 2vw, 25px);
+    font-weight: 800;
+    font-style: italic;
+    white-space: nowrap;
+    text-shadow: 0 2px 10px #000;
+}
+
+body.snooker-dashboard-page .welcome-tagline span {
+    color: #ffe000;
+}
+
+body.snooker-dashboard-page .section-title {
+    display: flex;
+    width: fit-content;
+    min-width: 260px;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 13px;
+    padding: 9px 17px;
+    border: 1px solid #71ff36;
+    border-radius: 13px;
+    background: linear-gradient(100deg, rgba(4,119,27,.95), rgba(0,25,9,.92));
+    color: #fff;
+    font-size: 22px;
+    font-weight: 900;
+    box-shadow: 0 0 15px rgba(54,255,35,.2);
+}
+
+body.snooker-dashboard-page .section-title span {
+    color: #ffe000;
+    font-size: 25px;
+}
+
+body.snooker-dashboard-page .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+body.snooker-dashboard-page .dashboard-card {
+    display: flex;
+    min-width: 0;
+    min-height: 123px;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 14px;
+    border: 1.5px solid rgba(99,255,48,.9);
+    border-radius: 17px;
+    background: linear-gradient(115deg, rgba(0,30,10,.91), rgba(0,65,18,.73));
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.13);
+    backdrop-filter: blur(8px);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+body.snooker-dashboard-page .dashboard-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.07), transparent 55%);
+}
+
+body.snooker-dashboard-page .dashboard-card:hover {
+    transform: translateY(-3px);
+    border-color: #e4ff27;
+    box-shadow: 0 8px 25px rgba(0,0,0,.45), 0 0 18px rgba(70,255,35,.3);
+}
+
+body.snooker-dashboard-page .card-icon {
+    display: grid;
+    width: 55px;
+    height: 55px;
+    flex: 0 0 55px;
+    place-items: center;
+    margin: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #ffe000;
+    font-size: 37px;
+    box-shadow: none;
+}
+
+body.snooker-dashboard-page .card-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+}
+
+body.snooker-dashboard-page .dashboard-card h3 {
+    margin: 0 0 5px;
+    color: #fff;
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 900;
+}
+
+body.snooker-dashboard-page .dashboard-card p {
+    margin: 0;
+    color: #f0f5ed;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+body.snooker-dashboard-page .card-arrow {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #b8ff29, #29c900);
+    color: #06210a;
+    font-size: 23px;
+    font-weight: 950;
+    box-shadow: 0 0 12px rgba(102,255,31,.3);
+}
+
+body.snooker-dashboard-page .administration-title {
+    margin-top: 27px;
+}
+
+body.snooker-dashboard-page .administration-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 900px;
+}
+
+body.snooker-dashboard-page .administration-grid .dashboard-card {
+    min-height: 115px;
+}
+
+body.snooker-dashboard-page .footer {
+    color: #e0eadc;
+}
+
+@media(max-width:1150px) {
+    body.snooker-dashboard-page .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body.snooker-dashboard-page .administration-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:800px) {
+    body.snooker-dashboard-page .app-sidebar {
+        width: 215px;
+    }
+    body.snooker-dashboard-page .main-area {
+        margin-left: 215px;
+        background-attachment: scroll;
+    }
+    body.snooker-dashboard-page .welcome-tagline {
+        display: none;
+    }
+    body.snooker-dashboard-page .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    body.snooker-dashboard-page .app-sidebar {
+        width: 100%;
+    }
+    body.snooker-dashboard-page .main-area {
+        margin-left: 0;
+    }
+    body.snooker-dashboard-page .page {
+        padding: 18px 12px 30px;
+    }
+    body.snooker-dashboard-page .top-header {
+        height: 58px;
+        padding: 0 14px;
+    }
+    body.snooker-dashboard-page .dashboard-grid,
+    body.snooker-dashboard-page .administration-grid {
+        grid-template-columns: 1fr;
+    }
+    body.snooker-dashboard-page .dashboard-card {
+        min-height: 105px;
+    }
+}
+
+
+/* PREMIUM SNOOKER DASHBOARD - REFINED LAYOUT */
+body.snooker-dashboard-page {
+    background: #071b15;
+}
+
+body.snooker-dashboard-page .app-sidebar {
+    width: 255px;
+    background: linear-gradient(180deg, #09251b 0%, #061810 100%);
+    border-right: 1px solid rgba(202, 166, 75, .28);
+    box-shadow: 8px 0 35px rgba(0, 0, 0, .28);
+}
+
+body.snooker-dashboard-page .main-area {
+    margin-left: 255px;
+    background:
+        linear-gradient(90deg, rgba(3, 17, 12, .91), rgba(3, 17, 12, .77)),
+        url("/static/images/snooker-hall.jpg") center center / cover fixed;
+    min-height: 100vh;
+}
+
+body.snooker-dashboard-page .top-header {
+    background: rgba(5, 25, 18, .88);
+    border-bottom: 1px solid rgba(202, 166, 75, .22);
+    color: #f4f0e5;
+    backdrop-filter: blur(14px);
+}
+
+body.snooker-dashboard-page .brand {
+    padding: 25px 18px 22px;
+    border-bottom: 1px solid rgba(202, 166, 75, .2);
+}
+
+body.snooker-dashboard-page .brand-emblem {
+    background: linear-gradient(145deg, #e6c66c, #a9822d);
+    color: #10291d;
+    font-weight: 900;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(213, 177, 83, .22);
+}
+
+body.snooker-dashboard-page .brand-name {
+    color: #fff;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+body.snooker-dashboard-page .brand-name span {
+    color: #e2bf62;
+}
+
+body.snooker-dashboard-page .brand-sub {
+    color: #a9bcae;
+    letter-spacing: 2px;
+}
+
+body.snooker-dashboard-page .nav-label {
+    color: #d6b65e;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    padding-left: 22px;
+}
+
+body.snooker-dashboard-page .sidebar-nav a {
+    color: #d6e0d8;
+    margin: 3px 12px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    font-weight: 650;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+body.snooker-dashboard-page .sidebar-nav a:hover,
+body.snooker-dashboard-page .sidebar-nav a.active {
+    color: #fff;
+    background: linear-gradient(90deg, rgba(191, 154, 62, .25), rgba(191, 154, 62, .07));
+    border-left: 3px solid #dfbd60;
+    transform: translateX(2px);
+}
+
+body.snooker-dashboard-page .nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 25px;
+    margin-right: 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .07);
+    color: #e4c66e;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .3px;
+}
+
+body.snooker-dashboard-page .sidebar-bottom {
+    border-top: 1px solid rgba(202, 166, 75, .2);
+}
+
+body.snooker-dashboard-page .content,
+body.snooker-dashboard-page main {
+    color: #f7f5ed;
+}
+
+body.snooker-dashboard-page .welcome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 145px;
+    margin: 18px 0 24px;
+    padding: 25px 30px;
+    overflow: hidden;
+    border: 1px solid rgba(222, 190, 103, .38);
+    border-radius: 17px;
+    background:
+        radial-gradient(ellipse at 85% 15%, rgba(213, 177, 83, .2), transparent 42%),
+        linear-gradient(110deg, rgba(8, 43, 29, .96), rgba(8, 28, 21, .88));
+    box-shadow: 0 14px 35px rgba(0, 0, 0, .24);
+}
+
+body.snooker-dashboard-page .welcome-eyebrow,
+body.snooker-dashboard-page .section-kicker {
+    display: block;
+    color: #d9b85f;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2.2px;
+    margin-bottom: 8px;
+}
+
+body.snooker-dashboard-page .welcome h1 {
+    margin: 0 0 7px;
+    color: #fff;
+    font-size: clamp(27px, 2.4vw, 36px);
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: -.8px;
+}
+
+body.snooker-dashboard-page .welcome p {
+    margin: 0;
+    color: #c1d0c5;
+    font-size: 13px;
+}
+
+body.snooker-dashboard-page .welcome-tagline {
+    color: #e7cc7b;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+body.snooker-dashboard-page .welcome-tagline span {
+    color: #fff;
+    padding: 0 5px;
+}
+
+body.snooker-dashboard-page .dashboard-section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin: 0 0 13px;
+}
+
+body.snooker-dashboard-page .section-title {
+    margin: 0 0 13px;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -.3px;
+}
+
+body.snooker-dashboard-page .dashboard-section-heading .section-title {
+    margin-bottom: 0;
+}
+
+body.snooker-dashboard-page .section-count {
+    color: #b6c8ba;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+body.snooker-dashboard-page .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+body.snooker-dashboard-page .dashboard-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    min-height: 126px;
+    padding: 17px 16px;
+    overflow: hidden;
+    border: 1px solid rgba(173, 201, 177, .2);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(8, 38, 27, .94), rgba(5, 24, 18, .91));
+    box-shadow: 0 9px 23px rgba(0, 0, 0, .2);
+    text-decoration: none;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+
+body.snooker-dashboard-page .dashboard-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(224, 190, 93, .72);
+    background: linear-gradient(145deg, rgba(15, 57, 39, .97), rgba(7, 31, 22, .96));
+    box-shadow: 0 13px 28px rgba(0, 0, 0, .3), 0 0 18px rgba(204, 168, 75, .1);
+}
+
+body.snooker-dashboard-page .card-icon {
+    display: flex;
+    flex: 0 0 39px;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border: 1px solid rgba(223, 190, 99, .38);
+    border-radius: 10px;
+    background: rgba(210, 174, 83, .12);
+    color: #e7c96f;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .4px;
+}
+
+body.snooker-dashboard-page .card-content {
+    min-width: 0;
+    padding-right: 12px;
+}
+
+body.snooker-dashboard-page .card-content h3 {
+    margin: 2px 0 7px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 850;
+}
+
+body.snooker-dashboard-page .card-content p {
+    margin: 0;
+    color: #b8c9bd;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+body.snooker-dashboard-page .card-arrow {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    color: #dfbd60;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+body.snooker-dashboard-page .administration-title {
+    margin-top: 4px;
+    padding-top: 17px;
+    border-top: 1px solid rgba(219, 190, 108, .24);
+}
+
+body.snooker-dashboard-page .administration-grid {
+    margin-bottom: 22px;
+}
+
+body.snooker-dashboard-page .sidebar-user {
+    color: #fff;
+}
+
+@media (max-width: 1250px) {
+    body.snooker-dashboard-page .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    body.snooker-dashboard-page .app-sidebar {
+        width: 255px;
+    }
+    body.snooker-dashboard-page .main-area {
+        margin-left: 0;
+    }
+    body.snooker-dashboard-page .welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    body.snooker-dashboard-page .welcome-tagline {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    body.snooker-dashboard-page .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    body.snooker-dashboard-page .welcome {
+        padding: 22px 19px;
+    }
+}
+
+
+/* BRIGHTER SNOOKER HALL DASHBOARD BACKGROUND */
+body.snooker-dashboard-page {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(5, 32, 21, 0.24),
+            rgba(5, 32, 21, 0.34)
+        ),
+        url('/static/images/snooker-hall.jpg') center center / cover fixed no-repeat !important;
+}
+
+body.snooker-dashboard-page .main-area {
+    background: transparent !important;
+}
+
+body.snooker-dashboard-page .page {
+    background: transparent !important;
+}
+
+body.snooker-dashboard-page .welcome {
+    background: linear-gradient(
+        110deg,
+        rgba(7, 48, 32, 0.88),
+        rgba(12, 65, 43, 0.76)
+    ) !important;
+}
+
+</style>
+</head>
+
+<body class="{% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'staff_home' %}snooker-dashboard-page{% endif %}">
+
+{% if request.user.is_authenticated %}
+<aside class="app-sidebar">
+    <div class="brand">
+        <div class="brand-emblem">S</div><div class="brand-name">SNOOKER <span>CLUB</span></div>
+        <div class="brand-sub">MANAGEMENT SYSTEM</div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'accounts:home' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'staff_home' %}active{% endif %}">
+            <span class="nav-icon">DB</span> Dashboard
+        </a>
+        <a href="{% url 'play:board' %}" class="{% if request.resolver_match.app_name == 'play' and request.resolver_match.url_name != 'quit_history' %}active{% endif %}">
+            <span class="nav-icon">TP</span> Tables & Play
+        </a>
+        <a href="{% url 'billing:pending_bills' %}" class="{% if request.resolver_match.url_name == 'pending_bills' %}active{% endif %}">
+            <span class="nav-icon">PB</span> Pending Bills
+        </a>        <a href="{% url 'customers:list' %}" class="{% if request.resolver_match.app_name == 'customers' %}active{% endif %}">
+            <span class="nav-icon">CU</span> Customers
+        </a>
+        <a href="{% url 'play:quit_history' %}" class="{% if request.resolver_match.url_name == 'quit_history' %}active{% endif %}">
+            <span class="nav-icon">QH</span> Quit Games History
+        </a>
+<a href="{% url 'billing:history' %}" class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+            <span class="nav-icon">SH</span> Sales History
+        </a>
+        {% if is_admin_user %}
+        <a href="{% url 'billing:discounts' %}" class="{% if request.resolver_match.url_name == 'discounts' %}active{% endif %}">
+            <span class="nav-icon">DH</span> Discount History
+        </a>
+        {% endif %}
+    </nav>
+
+    {% if is_admin_user %}
+    <div class="nav-label">ADMINISTRATION</div>
+    <nav class="sidebar-nav">
+        {% if is_admin_user %}
+        <a href="{% url 'tables:prices' %}" class="{% if request.resolver_match.app_name == 'tables' %}active{% endif %}">
+            <span class="nav-icon">PM</span> Price Management
+        </a>
+        {% endif %}
+                <a href="{% url 'reports:sales_reports' %}" class="{% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+            <span class="nav-icon">SR</span> Sales & Reports
+        </a>
+        <a href="{% url 'accounts:change_password' %}" class="{% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+            <span class="nav-icon">PW</span> Change Password
+        </a>
+    </nav>
+    {% endif %}
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <strong>{{ request.user.username }}</strong>
+            {% if is_admin_user %}Administrator{% else %}Club Staff{% endif %}
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="logout-button" type="submit">Log Out</button>
+        </form>
+    </div>
+</aside>
+
+<div class="main-area">
+    <header class="top-header">
+        <div class="top-title"><strong>SNOOKER CLUB</strong> &nbsp; / &nbsp; Management Portal</div>
+        <div class="top-right">Welcome, {{ request.user.username }}</div>
+    </header>
+{% else %}
+<div class="main-area" style="margin-left:0">
+    <header class="top-header">
+        <div class="brand-name" style="color:#174a32">SNOOKER <span style="color:#27875a">CLUB</span></div>
+        <div class="top-right">Management Portal</div>
+    </header>
+{% endif %}
+
+<main class="page">
+    {% block content %}{% endblock %}
+</main>
+{% if request.user.is_authenticated %}
+<footer class="footer">Snooker Club Management System</footer>
+{% endif %}
+</div>
+
+</body>
+</html>
+
+
+

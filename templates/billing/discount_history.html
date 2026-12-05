@@ -1,0 +1,241 @@
+﻿{% extends "base.html" %}
+{% block title %}Discount History{% endblock %}
+
+{% block content %}
+<style>
+.discount-header {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:15px; margin-bottom:24px;
+}
+.discount-header h1 {margin:0;color:#173e2b;font-size:29px;}
+.discount-header p {margin:7px 0 0;color:#829087;font-size:13px;}
+.back-btn {
+    display:inline-block;padding:10px 16px;border:1px solid #dce8df;
+    border-radius:8px;color:#286342;font-size:13px;font-weight:700;background:white;
+}
+.back-btn:hover {background:#f1f7f2;}
+.discount-summary {
+    display:flex;justify-content:space-between;align-items:center;gap:15px;
+    flex-wrap:wrap;padding:21px 24px;background:linear-gradient(120deg,#145c38,#26784d);
+    border-radius:13px;color:white;margin-bottom:22px;
+    box-shadow:0 5px 16px rgba(20,80,48,.12);
+}
+.summary-label {font-size:12px;color:#d7eadc;font-weight:600;}
+.summary-amount {margin-top:6px;font-size:29px;font-weight:800;}
+.summary-caption {font-size:11px;color:#d7eadc;margin-top:4px;}
+.summary-icon {
+    width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+    border-radius:12px;background:rgba(255,255,255,.14);font-size:23px;font-weight:800;
+}
+.filter-card {
+    background:white;border:1px solid #e1eae3;border-radius:12px;
+    padding:21px 22px;margin-bottom:22px;
+    box-shadow:0 3px 13px rgba(20,60,40,.03);
+}
+.filter-title {color:#244b34;font-size:15px;font-weight:700;margin-bottom:5px;}
+.filter-description {color:#829087;font-size:12px;margin-bottom:18px;}
+.filter-form {
+    display:grid;grid-template-columns:1fr 1fr auto auto;
+    align-items:end;gap:13px;
+}
+.filter-field label {
+    display:block;color:#63776a;font-size:12px;font-weight:700;margin-bottom:8px;
+}
+.filter-field input {
+    width:100%;box-sizing:border-box;padding:12px;
+    border:1px solid #dce6de;border-radius:8px;outline:none;
+    background:#fbfdfb;color:#294c36;font-size:13px;
+}
+.filter-field input:focus {
+    border-color:#5b9b70;box-shadow:0 0 0 3px rgba(91,155,112,.1);
+}
+.show-btn {
+    padding:12px 23px;border:0;border-radius:8px;background:#17643c;
+    color:white;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.show-btn:hover {background:#104b2c;}
+.clear-btn {
+    padding:11px 16px;border:1px solid #dce5de;border-radius:8px;
+    color:#52675a;font-size:13px;font-weight:700;text-align:center;white-space:nowrap;
+}
+.clear-btn:hover {background:#f3f7f4;}
+.quick-periods {
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:17px;
+    padding-top:15px;border-top:1px solid #edf1ed;
+}
+.quick-label {color:#829087;font-size:11px;font-weight:700;margin-right:3px;}
+.quick-periods button {
+    border:1px solid #dce9df;background:#f5f9f5;color:#39734d;
+    padding:7px 11px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.quick-periods button:hover {background:#e5f1e8;}
+.history-card {
+    background:white;border:1px solid #e1eae3;border-radius:13px;
+    overflow:hidden;box-shadow:0 4px 16px rgba(20,60,40,.035);
+}
+.history-card-head {
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:10px;padding:20px 22px;border-bottom:1px solid #edf1ed;
+}
+.history-card-head h2 {margin:0;color:#214b32;font-size:18px;}
+.record-count {
+    padding:6px 10px;border-radius:20px;background:#edf5ef;
+    color:#39734d;font-size:11px;font-weight:700;
+}
+.table-scroll {overflow-x:auto;}
+.discount-table {width:100%;min-width:850px;border-collapse:collapse;}
+.discount-table th {
+    padding:13px 15px;background:#f5f8f5;color:#63776a;
+    text-align:left;font-size:10px;font-weight:800;letter-spacing:.4px;white-space:nowrap;
+}
+.discount-table td {
+    padding:14px 15px;border-top:1px solid #edf1ed;
+    color:#43594a;font-size:12px;vertical-align:middle;
+}
+.discount-table tbody tr:hover {background:#f8fbf8;}
+.customer-name {color:#244b34!important;font-weight:700;}
+.discount-value {color:#b47a20!important;font-weight:800;white-space:nowrap;}
+.reason-text {max-width:200px;overflow-wrap:anywhere;}
+.staff-name {font-weight:600;}
+.bill-link {
+    display:inline-block;padding:7px 11px;border-radius:7px;
+    background:#eaf4ed;color:#21613b;font-size:11px;font-weight:700;white-space:nowrap;
+}
+.bill-link:hover {background:#d9ecdf;}
+.empty-history {padding:42px 20px!important;text-align:center;color:#829087!important;}
+.discount-messages {margin-bottom:18px;}
+.discount-message {
+    padding:12px 15px;border-radius:8px;margin-bottom:8px;font-size:13px;
+    background:#eaf4ed;border:1px solid #d6e8db;color:#24583a;
+}
+@media(max-width:850px) {
+    .filter-form {grid-template-columns:1fr 1fr;}
+    .show-btn,.clear-btn {width:100%;box-sizing:border-box;}
+}
+@media(max-width:550px) {
+    .discount-header h1 {font-size:25px;}
+    .filter-card {padding:17px;}
+    .filter-form {grid-template-columns:1fr;}
+    .summary-amount {font-size:25px;}
+    .history-card-head {padding:17px;}
+}
+</style>
+
+<div class="discount-header">
+    <div>
+        <h1>Discount History</h1>
+        <p>Track customer discounts and review discount activity across any period.</p>
+    </div>
+    <a href="{% url 'play:board' %}" class="back-btn">← Back to Tables</a>
+</div>
+
+{% if messages %}
+<div class="discount-messages">
+    {% for m in messages %}
+    <div class="discount-message">{{ m }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="discount-summary">
+    <div>
+        <div class="summary-label">TOTAL DISCOUNTS FOR SELECTED PERIOD</div>
+        <div class="summary-amount">Rs. {{ total }}</div>
+        <div class="summary-caption">
+            {% if from_date or to_date %}
+                {% if from_date %}{{ from_date }}{% else %}Beginning{% endif %}
+                &nbsp; to &nbsp;
+                {% if to_date %}{{ to_date }}{% else %}Today / Latest{% endif %}
+            {% else %}
+                All recorded discounts
+            {% endif %}
+        </div>
+    </div>
+    <div class="summary-icon">%</div>
+</div>
+
+<div class="filter-card">
+    <div class="filter-title">Filter Discount Records</div>
+    <div class="filter-description">Choose a starting date and ending date to calculate daily, monthly, yearly or custom-period discounts.</div>
+
+    <form method="get" class="filter-form" id="discount-filter">
+        <div class="filter-field">
+            <label for="from-date">From Date</label>
+            <input type="date" id="from-date" name="from_date" value="{{ from_date }}">
+        </div>
+        <div class="filter-field">
+            <label for="to-date">To Date</label>
+            <input type="date" id="to-date" name="to_date" value="{{ to_date }}">
+        </div>
+        <button type="submit" class="show-btn">Show Records</button>
+        <a href="{% url 'billing:discounts' %}" class="clear-btn">Clear Filter</a>
+    </form>
+
+    <div class="quick-periods">
+        <span class="quick-label">QUICK SELECT:</span>
+        <button type="button" onclick="setDiscountPeriod('today')">Today</button>
+        <button type="button" onclick="setDiscountPeriod('month')">This Month</button>
+        <button type="button" onclick="setDiscountPeriod('year')">This Year</button>
+    </div>
+</div>
+
+<div class="history-card">
+    <div class="history-card-head">
+        <h2>Discount Records</h2>
+        <span class="record-count">Maximum 200 displayed records</span>
+    </div>
+    <div class="table-scroll">
+        <table class="discount-table">
+            <thead>
+                <tr>
+                    <th>DATE & TIME</th>
+                    <th>CUSTOMER</th>
+                    <th>TABLE</th>
+                    <th>DISCOUNT</th>
+                    <th>REASON</th>
+                    <th>GIVEN BY</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in items %}
+                <tr>
+                    <td>{{ d.given_at|date:"d M Y, H:i" }}</td>
+                    <td class="customer-name">{{ d.bill.name }}</td>
+                    <td>{{ d.bill.table_day.table.name }}</td>
+                    <td class="discount-value">Rs. {{ d.amount }}</td>
+                    <td class="reason-text">{{ d.reason|default:"-" }}</td>
+                    <td class="staff-name">{{ d.given_by|default:"-" }}</td>
+                    <td><a href="{% url 'billing:bill' d.bill.pk %}" class="bill-link">Open Bill →</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="empty-history">No discount records found for this period.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function setDiscountPeriod(period) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    let from, to = `${year}-${month}-${day}`;
+
+    if (period === 'today') {
+        from = to;
+    } else if (period === 'month') {
+        from = `${year}-${month}-01`;
+    } else {
+        from = `${year}-01-01`;
+    }
+
+    document.getElementById('from-date').value = from;
+    document.getElementById('to-date').value = to;
+    document.getElementById('discount-filter').requestSubmit();
+}
+</script>
+{% endblock %}
